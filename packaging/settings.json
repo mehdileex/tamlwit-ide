@@ -1,0 +1,25 @@
+{
+  "window.title": "${rootName} — Tamlwit IDE",
+  "workbench.reduceMotion": "on",
+  "workbench.startupEditor": "none",
+  "workbench.editor.limit.enabled": true,
+  "workbench.editor.limit.value": 30,
+  "editor.smoothScrolling": false,
+  "editor.cursorSmoothCaretAnimation": "off",
+  "editor.minimap.enabled": false,
+  "terminal.integrated.smoothScrolling": false,
+  "terminal.integrated.scrollback": 3000,
+  "terminal.integrated.persistentSessionScrollback": 1000,
+  "extensions.autoCheckUpdates": false,
+  "extensions.autoUpdate": false,
+  "update.mode": "none",
+  "git.autofetch": false,
+  "tamlwit.openInNewWindow": false,
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/vendor/**": true,
+    "**/var/cache/**": true,
+    "**/var/log/**": true,
+    "**/.angular/cache/**": true
+  }
+}

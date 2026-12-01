@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+profile=${TAMLWIT_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/tamlwit-ide}
+if [[ $(uname -s) == Darwin && -z ${TAMLWIT_HOME:-} ]]; then
+  profile="$HOME/Library/Application Support/Tamlwit IDE"
+fi
+payload="$profile/app"
+runtime="$profile/user-data"
+extensions="$profile/extensions"
+
+if [[ ${1:-} == --uninstall ]]; then
+  shift
+  exec "$payload/install.sh" --uninstall "$@"
+fi
+
+code=${TAMLWIT_CODE:-}
+if [[ -z $code && -f $profile/host ]]; then
+  IFS= read -r code < "$profile/host"
+fi
+if [[ -z $code ]]; then
+  if [[ $(uname -s) == Darwin && -x /Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin/code ]]; then
+    code='/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code'
+  else
+    code=$(command -v code || true)
+  fi
+fi
+if [[ ! -x $code ]]; then
+  printf '%s\n' 'Tamlwit needs the official VS Code CLI. Reinstall with --code /absolute/path/to/code or set TAMLWIT_CODE.' >&2
+  exit 1
+fi
+
+gpu=()
+speed=${TAMLWIT_RENDERER:-default}
+case "$speed" in
+  default) ;;
+  gpu-disabled) gpu+=(--disable-gpu) ;;
+  *) printf 'Unknown TAMLWIT_RENDERER value: %s\n' "$speed" >&2; exit 2 ;;
+esac
+
+for arg in "$@"; do
+  case "$arg" in
+    --user-data-dir|--user-data-dir=*|--extensions-dir|--extensions-dir=*|--profile|--profile=*)
+      printf 'Tamlwit manages this option: %s\n' "$arg" >&2; exit 2 ;;
+  esac
+done
+
+umask 077
+mkdir -p "$runtime/User" "$extensions"
+for file in settings.json keybindings.json; do
+  if [[ ! -e $runtime/User/$file ]]; then
+    (set -o noclobber; cat "$payload/$file" > "$runtime/User/$file") 2>/dev/null || [[ -s $runtime/User/$file ]]
+  fi
+done
+# Remove inherited VS Code IPC routing (including from integrated terminals).
+unset VSCODE_IPC_HOOK_CLI VSCODE_CWD VSCODE_PORTABLE ELECTRON_RUN_AS_NODE
+exec "$code" --user-data-dir "$runtime" --extensions-dir "$extensions" ${gpu[@]+"${gpu[@]}"} "$@"

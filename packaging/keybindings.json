@@ -1,0 +1,8 @@
+[
+  { "key": "ctrl+shift+n", "command": "workbench.action.quickOpen", "when": "!isMac" },
+  { "key": "cmd+shift+n", "command": "workbench.action.quickOpen", "when": "isMac" },
+  { "key": "ctrl+shift+f", "command": "workbench.action.findInFiles", "when": "!isMac" },
+  { "key": "cmd+shift+f", "command": "workbench.action.findInFiles", "when": "isMac" },
+  { "key": "alt+f7", "command": "editor.action.goToReferences", "when": "editorHasReferenceProvider && editorTextFocus" },
+  { "key": "shift+f6", "command": "editor.action.rename", "when": "editorHasRenameProvider && editorTextFocus" }
+]
