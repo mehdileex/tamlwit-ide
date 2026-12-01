@@ -1,0 +1,222 @@
+{
+  "name": "tamlwit",
+  "displayName": "Tamlwit IDE",
+  "description": "Native project switching for an isolated VS Code profile.",
+  "publisher": "tamlwit",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./main.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "tamlwit.add",
+        "title": "Add Project",
+        "category": "Tamlwit",
+        "icon": "$(add)"
+      },
+      {
+        "command": "tamlwit.switch",
+        "title": "Switch Project",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.next",
+        "title": "Next Project",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.previous",
+        "title": "Previous Project",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.open",
+        "title": "Open Project",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.rename",
+        "title": "Rename Project",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.remove",
+        "title": "Remove Project",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.pin",
+        "title": "Toggle Project Pin",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.group",
+        "title": "Set Project Group",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.up",
+        "title": "Move Project Earlier",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.down",
+        "title": "Move Project Later",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.duplicate",
+        "title": "Duplicate Project Configuration",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.code",
+        "title": "Show Code",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.git",
+        "title": "Show Git",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.terminal",
+        "title": "Show Terminal",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.ai",
+        "title": "Show T3 Conversations",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.browser",
+        "title": "Open Project URL",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.addUrl",
+        "title": "Save Project URL",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.addTask",
+        "title": "Save Workspace Task",
+        "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.task",
+        "title": "Run Workspace Task",
+        "category": "Tamlwit"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "tamlwit.switch",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p"
+      },
+      {
+        "command": "tamlwit.next",
+        "key": "ctrl+alt+]",
+        "mac": "cmd+alt+]"
+      },
+      {
+        "command": "tamlwit.previous",
+        "key": "ctrl+alt+[",
+        "mac": "cmd+alt+["
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tamlwit",
+          "title": "Tamlwit IDE",
+          "icon": "sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "tamlwit": [
+        {
+          "id": "tamlwit.projects",
+          "name": "Projects"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "tamlwit.add",
+          "when": "view == tamlwit.projects",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "tamlwit.rename",
+          "when": "view == tamlwit.projects && viewItem == tamlwitProject",
+          "group": "project@0"
+        },
+        {
+          "command": "tamlwit.pin",
+          "when": "view == tamlwit.projects && viewItem == tamlwitProject",
+          "group": "project@1"
+        },
+        {
+          "command": "tamlwit.group",
+          "when": "view == tamlwit.projects && viewItem == tamlwitProject",
+          "group": "project@2"
+        },
+        {
+          "command": "tamlwit.up",
+          "when": "view == tamlwit.projects && viewItem == tamlwitProject",
+          "group": "project@3"
+        },
+        {
+          "command": "tamlwit.down",
+          "when": "view == tamlwit.projects && viewItem == tamlwitProject",
+          "group": "project@4"
+        },
+        {
+          "command": "tamlwit.duplicate",
+          "when": "view == tamlwit.projects && viewItem == tamlwitProject",
+          "group": "project@5"
+        },
+        {
+          "command": "tamlwit.remove",
+          "when": "view == tamlwit.projects && viewItem == tamlwitProject",
+          "group": "project@6"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Tamlwit IDE",
+      "properties": {
+        "tamlwit.openInNewWindow": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Keep a native window open per active project. Additional windows consume RAM and may keep language servers active."
+        }
+      }
+    }
+  }
+}
