@@ -22,4 +22,15 @@ Use the actual remote desktop session on Rocky Linux. Record the VDI CPU count, 
 
 ## Acceptance status
 
-The Apple Silicon host smoke test measures time to start the integration test and to open one synthetic TypeScript file. It does not measure switch latency, idle overhead, browser/conversation scrolling, or Rocky VDI rendering. The Rocky container installer test exercises the non-GUI installation path and reports glibc. The target VDI session and approved T3 backend are required to measure the full acceptance suite. Renderer choice, sub-200 ms warm switching, additional idle CPU/RAM, reindexing, ten-repository responsiveness and long conversation smoothness remain unverified.
+Installer smoke tests passed on Apple Silicon and as an unprivileged user in a Rocky Linux 9.9 x86_64 container with glibc 2.34. GitHub Actions passed both platform builds, including the Linux GUI smoke under Xvfb on its Ubuntu runner.
+
+An exploratory Apple Silicon smoke run used VS Code 1.148.0 and a disposable profile for each case. It measured launch through the first synthetic TypeScript editor and the portion spent inside the editor-open API call.
+
+| Profile | Rendering | Launch through first editor | Editor-open API call |
+| --- | --- | ---: | ---: |
+| Tamlwit | Default | 29.52 s | 14.55 s |
+| Stock VS Code | Default | 40.76 s | 36.67 s |
+| Stock VS Code | GPU disabled | 5.85 s | 2.15 s |
+| Tamlwit | GPU disabled | No completed sample | No completed sample |
+
+These are single observations from macOS with variable startup conditions. The repeated series was halted after a macOS startup prompt was reported. They cannot rank rendering modes or estimate Tamlwit's overhead. The profile therefore keeps the host's rendering default. Sub-200 ms warm switching, idle CPU/RAM overhead, reindexing, ten-repository responsiveness and smooth browser and T3 conversation rendering remain unverified on the target Rocky 9.8 VDI. That comparison requires the actual desktop session and an approved T3 backend.
