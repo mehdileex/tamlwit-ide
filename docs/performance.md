@@ -22,7 +22,7 @@ Use the actual remote desktop session on Rocky Linux. Record the VDI CPU count, 
 
 ## Acceptance status
 
-Installer smoke tests passed on Apple Silicon and as an unprivileged user in a Rocky Linux 9.9 x86_64 container with glibc 2.34. GitHub Actions passed both platform builds, including the Linux GUI smoke under Xvfb on its Ubuntu runner.
+Installer smoke tests passed on Apple Silicon and as an unprivileged user in a Rocky Linux 9.9 x86_64 container with glibc 2.34. GitHub Actions passed both platform builds, including the Linux GUI smoke under Xvfb on its Ubuntu runner. A separate Rocky 9.9 x86_64 Xvfb GUI smoke used the official VS Code 1.107.1 host with default rendering. It took 11.84 s to launch through the first TypeScript editor, including 225.47 ms inside the editor-open API. The container ran under x86_64 emulation on the Mac, so this timing is useful only as a smoke result.
 
 An exploratory Apple Silicon smoke run used VS Code 1.148.0 and a disposable profile for each case. It measured launch through the first synthetic TypeScript editor and the portion spent inside the editor-open API call.
 
