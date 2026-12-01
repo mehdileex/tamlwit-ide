@@ -39,4 +39,8 @@ esac
 export TAMLWIT_SMOKE_START
 TAMLWIT_SMOKE_START=$(python3 -c 'import time; print(time.time_ns() // 1_000_000)')
 "${launch[@]}" "${arguments[@]}"
+if [[ -f $TAMLWIT_SMOKE_RESULT.error ]]; then
+  cat "$TAMLWIT_SMOKE_RESULT.error" >&2
+  exit 1
+fi
 cat "$TAMLWIT_SMOKE_RESULT"
