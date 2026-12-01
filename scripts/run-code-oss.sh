@@ -47,12 +47,20 @@ done
 cp "$repo/extension/"{main.js,projects.js,package.json,sidebar.svg} "$extensions/tamlwit.tamlwit/"
 mkdir -p "$extensions/tamlwit.tamlwit/themes"
 cp "$repo/extension/themes/tamlwit-dark.json" "$extensions/tamlwit.tamlwit/themes/"
+arguments=()
 for arg in "$@"; do
   case "$arg" in
     --user-data-dir|--user-data-dir=*|--extensions-dir|--extensions-dir=*|--profile|--profile=*)
       printf 'Tamlwit manages this option: %s\n' "$arg" >&2
       exit 2 ;;
+    -*|*://*) ;;
+    *)
+      if [[ -e $arg ]]; then
+        arg=$(node -e 'process.stdout.write(require("node:fs").realpathSync(process.argv[1]))' -- "$arg")
+      fi
+      ;;
   esac
+  arguments+=("$arg")
 done
 unset VSCODE_IPC_HOOK_CLI VSCODE_CWD VSCODE_PORTABLE ELECTRON_RUN_AS_NODE
-exec "$checkout/scripts/code.sh" --user-data-dir "$runtime" --extensions-dir "$extensions" "$@"
+exec "$checkout/scripts/code.sh" --user-data-dir "$runtime" --extensions-dir "$extensions" ${arguments[@]+"${arguments[@]}"}
