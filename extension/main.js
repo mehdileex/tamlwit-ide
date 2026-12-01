@@ -222,15 +222,57 @@ function activate(context) {
     });
   }
 
-  register('code', () => run('workbench.view.explorer'));
+  let codeEditor;
+  let agentsSetup;
+  context.subscriptions.push({ dispose: () => agentsSetup?.dispose() });
+
+  async function enterToolPage() {
+    const editor = vscode.window.activeTextEditor;
+    if (editor) codeEditor = editor;
+    await run('workbench.action.closeSidebar');
+    await run('workbench.action.closeAuxiliaryBar');
+    await run('workbench.action.closePanel');
+  }
+
+  register('code', async () => {
+    await run('workbench.view.explorer');
+    if (codeEditor) {
+      const { document, selection, viewColumn } = codeEditor;
+      codeEditor = undefined;
+      if (!document.isClosed) {
+        await vscode.window.showTextDocument(document, { viewColumn, selection, preserveFocus: true });
+      }
+    }
+  });
   register('git', () => run('workbench.view.scm'));
   register('terminal', () => run('workbench.action.terminal.focus'));
   register('ai', async () => {
+    await enterToolPage();
     if (vscode.extensions.getExtension('hungtienhuang.t3-vscode')) {
+      // Open the client's session picker. The preview defaults to opening sessions in editors.
       await run('t3-vscode.showThreads');
-    } else {
-      await vscode.window.showInformationMessage('Install the T3 VSCode client and pair it with an approved T3 server. See the Tamlwit setup guide.');
+      return;
     }
+    if (agentsSetup) {
+      agentsSetup.reveal();
+      return;
+    }
+    agentsSetup = vscode.window.createWebviewPanel('tamlwit.agentsSetup', 'Agents', vscode.ViewColumn.Active, {
+      enableScripts: false, localResourceRoots: []
+    });
+    agentsSetup.onDidDispose(() => { agentsSetup = undefined; });
+    agentsSetup.webview.html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Agents</title>
+<style>
+body { background: var(--vscode-editor-background); color: var(--vscode-editor-foreground); font: var(--vscode-font-size) var(--vscode-font-family); }
+main { max-width: 38rem; margin: 4rem auto; padding: 0 1.5rem; }
+h1 { font-size: 1.5rem; } p { line-height: 1.55; }
+</style></head><body><main>
+<h1>Agents</h1>
+<p>Install the T3 VSCode client in this Tamlwit profile, then run <strong>T3 VSCode: Pair with T3 Server</strong> from the Command Palette.</p>
+</main></body></html>`;
   });
   register('addUrl', async () => {
     const project = await current();
@@ -248,10 +290,16 @@ function activate(context) {
       ...project.urls.map(url => ({ label: url, url })),
       { label: '$(add) Save a URL', command: 'tamlwit.addUrl' }
     ];
-    const selected = await vscode.window.showQuickPick(items, { title: project.name + ' · Browser' });
+    const selected = project.urls.length === 1
+      ? items[0]
+      : await vscode.window.showQuickPick(items, { title: project.name + ' · Browser' });
     const url = browserUrl(selected?.url);
-    if (url) await run('simpleBrowser.show', url);
-    if (selected?.command) await run(selected.command);
+    if (url) {
+      await enterToolPage();
+      await run('simpleBrowser.api.open', vscode.Uri.parse(url), { viewColumn: vscode.ViewColumn.Active });
+    } else if (selected?.command) {
+      await run(selected.command);
+    }
   });
 
   const workspaceTasks = async () => (await vscode.tasks.fetchTasks()).filter(task =>

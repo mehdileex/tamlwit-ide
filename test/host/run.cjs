@@ -34,6 +34,14 @@ exports.run = async () => {
   const elapsed = performance.now() - start;
   assert.equal(editor.document.languageId, 'typescript');
   assert.match(editor.document.getText(), /export const value/);
+  if (!baseline) {
+    await vscode.commands.executeCommand('tamlwit.ai');
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+    assert.ok(tab?.input instanceof vscode.TabInputWebview, 'Agents opens an editor page');
+    assert.equal(tab.label, 'Agents');
+    await vscode.commands.executeCommand('tamlwit.code');
+    assert.equal(vscode.window.activeTextEditor?.document.uri.toString(), uri.toString());
+  }
 
   await fs.writeFile(output, JSON.stringify({
     vscode: vscode.version,

@@ -36,6 +36,7 @@ for file in settings.json keybindings.json; do
         const settings = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
         settings["tamlwit.openInNewWindow"] = true;
         settings["workbench.colorTheme"] = "Tamlwit Dark";
+        settings["t3-vscode.ours.layout.openThreadsIn"] = "editor";
         settings["window.restoreWindows"] = "one";
         fs.writeFileSync(process.argv[2], JSON.stringify(settings, null, 2) + "\n", { flag: "wx" });
       ' "$repo/packaging/$file" "$runtime/User/$file"
