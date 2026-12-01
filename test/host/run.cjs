@@ -9,6 +9,14 @@ const vscode = require('vscode');
 exports.run = async () => {
   const output = process.env.TAMLWIT_SMOKE_RESULT;
   const baseline = process.env.TAMLWIT_SMOKE_BASELINE === '1';
+  const root = await fs.realpath(vscode.workspace.workspaceFolders[0].uri.fsPath);
+  if (!baseline) {
+    const registry = path.join(process.env.TAMLWIT_HOME, 'user-data/User/globalStorage/tamlwit.tamlwit');
+    await fs.mkdir(registry, { recursive: true });
+    await fs.writeFile(path.join(registry, 'projects.json'), JSON.stringify([
+      { id: 'smoke', name: 'Smoke Project', root, group: '', pinned: false, urls: ['http://127.0.0.1:9/'], tasks: [] }
+    ]));
+  }
   const extension = vscode.extensions.getExtension('tamlwit.tamlwit');
   if (baseline) {
     assert.equal(extension, undefined);
@@ -18,8 +26,8 @@ exports.run = async () => {
     const commands = await vscode.commands.getCommands();
     assert.ok(commands.includes('tamlwit.switch'));
     const state = await vscode.commands.executeCommand('tamlwit.workbench.projects');
-    assert.deepEqual(state.projects, []);
-    assert.equal(state.active, undefined);
+    assert.deepEqual(state.projects.map(project => project.id), ['smoke']);
+    assert.equal(state.active, 'smoke');
     for (const command of ['code', 'ai', 'dock', 'git', 'browser']) {
       assert.ok(commands.includes('tamlwit.' + command), command + ' is registered');
     }
@@ -27,11 +35,11 @@ exports.run = async () => {
     assert.equal(vscode.workspace.getConfiguration('workbench').get('reduceMotion'), 'on');
   }
 
-  const root = vscode.workspace.workspaceFolders[0].uri.fsPath;
-  const uri = vscode.Uri.file(path.join(root, 'example.ts'));
+  const uri = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, 'example.ts');
   const start = performance.now();
   const editor = await vscode.window.showTextDocument(uri);
   const elapsed = performance.now() - start;
+  const hostReadyMs = Date.now() - Number(process.env.TAMLWIT_SMOKE_START);
   assert.equal(editor.document.languageId, 'typescript');
   assert.match(editor.document.getText(), /export const value/);
   if (!baseline) {
@@ -39,6 +47,10 @@ exports.run = async () => {
     const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
     assert.ok(tab?.input instanceof vscode.TabInputWebview, 'Agents opens an editor page');
     assert.equal(tab.label, 'Agents');
+    await vscode.commands.executeCommand('tamlwit.browser');
+    const browser = vscode.window.tabGroups.activeTabGroup.activeTab;
+    assert.ok(browser?.input instanceof vscode.TabInputWebview, 'Browser opens an editor page');
+    assert.match(browser.input.viewType, /simpleBrowser[.]view$/);
     await vscode.commands.executeCommand('tamlwit.code');
     assert.equal(vscode.window.activeTextEditor?.document.uri.toString(), uri.toString());
   }
@@ -47,7 +59,7 @@ exports.run = async () => {
     vscode: vscode.version,
     variant: baseline ? 'vscode' : 'tamlwit',
     renderer: process.env.TAMLWIT_RENDERER || 'default',
-    host_ready_ms: Date.now() - Number(process.env.TAMLWIT_SMOKE_START),
+    host_ready_ms: hostReadyMs,
     editor_open_ms: Number(elapsed.toFixed(2))
   }) + '\n');
   const hold = Number(process.env.TAMLWIT_SMOKE_HOLD_SECONDS ?? 0);
