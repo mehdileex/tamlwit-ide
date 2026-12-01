@@ -80,22 +80,64 @@ function activate(context) {
     await refresh();
   }
 
+  function projectItem(project, active) {
+    const isActive = project.id === active?.id;
+    const item = new vscode.TreeItem(project.name, isActive
+      ? vscode.TreeItemCollapsibleState.Expanded
+      : vscode.TreeItemCollapsibleState.None);
+    item.id = 'project:' + project.id;
+    item.project = project;
+    item.active = isActive;
+    item.contextValue = 'tamlwitProject';
+    item.description = isActive ? 'Active' : undefined;
+    item.iconPath = new vscode.ThemeIcon(project.pinned ? 'pinned' : 'repo');
+    item.tooltip = project.root;
+    item.command = { command: 'tamlwit.open', title: 'Open Project', arguments: [item] };
+    return item;
+  }
+
+  const projectTools = [
+    ['code', 'Code', 'files'],
+    ['ai', 'Agents', 'comment-discussion'],
+    ['dock', 'Dock', 'terminal'],
+    ['git', 'Git', 'source-control'],
+    ['browser', 'Browser', 'globe']
+  ];
+
   context.subscriptions.push(events, status, vscode.window.registerTreeDataProvider('tamlwit.projects', {
     onDidChangeTreeData: events.event,
-    async getChildren() {
-      const projects = await store.read();
+    async getChildren(parent) {
+      if (parent?.active) {
+        return projectTools.map(([command, label, icon]) => {
+          const item = new vscode.TreeItem(label);
+          item.id = parent.id + ':' + command;
+          item.iconPath = new vscode.ThemeIcon(icon);
+          item.command = { command: 'tamlwit.' + command, title: label };
+          return item;
+        });
+      }
+      const projects = ordered(await store.read());
       const active = await activeProject(projects);
-      return ordered(projects).map(project => {
-        const item = new vscode.TreeItem(project.name);
-        item.id = project.id;
-        item.project = project;
-        item.contextValue = 'tamlwitProject';
-        item.description = [project.id === active?.id ? 'Active' : '', project.group].filter(Boolean).join(' · ');
-        item.iconPath = new vscode.ThemeIcon(project.pinned ? 'pinned' : 'repo');
-        item.tooltip = project.root;
-        item.command = { command: 'tamlwit.open', title: 'Open Project', arguments: [item] };
-        return item;
-      });
+      if (parent?.group !== undefined) {
+        return projects.filter(project => project.group === parent.group).map(project => projectItem(project, active));
+      }
+      if (parent) return [];
+
+      const groups = new Set();
+      const items = [];
+      for (const project of projects) {
+        if (!project.group) {
+          items.push(projectItem(project, active));
+        } else if (!groups.has(project.group)) {
+          groups.add(project.group);
+          const item = new vscode.TreeItem(project.group, vscode.TreeItemCollapsibleState.Expanded);
+          item.id = 'group:' + project.group;
+          item.group = project.group;
+          item.iconPath = new vscode.ThemeIcon('folder');
+          items.push(item);
+        }
+      }
+      return items;
     },
     getTreeItem: item => item
   }), vscode.window.onDidChangeWindowState(state => {
@@ -147,7 +189,9 @@ function activate(context) {
   for (const [name, direction] of [['up', -1], ['down', 1]]) {
     register(name, item => edit(item, () => (entry, projects, index) => {
       let target = index + direction;
-      while (projects[target] && projects[target].pinned !== entry.pinned) target += direction;
+      while (projects[target] && (
+        projects[target].pinned !== entry.pinned || projects[target].group !== entry.group
+      )) target += direction;
       if (projects[target]) [projects[index], projects[target]] = [projects[target], entry];
     }));
   }
@@ -161,7 +205,7 @@ function activate(context) {
   async function save(project, key, value) {
     await store.change(projects => {
       const entry = projects.find(candidate => candidate.id === project.id);
-      if (entry && !entry[key].includes(value)) entry[key].push(value);
+      if (entry && value && !entry[key].includes(value)) entry[key].push(value);
     });
   }
 
@@ -187,8 +231,14 @@ function activate(context) {
   register('browser', async () => {
     const project = await current();
     if (!project) return;
-    const url = browserUrl(await vscode.window.showQuickPick(project.urls, { placeHolder: 'Open a saved project URL' }));
+    const items = [
+      ...project.urls.map(url => ({ label: url, url })),
+      { label: '$(add) Save a URL', command: 'tamlwit.addUrl' }
+    ];
+    const selected = await vscode.window.showQuickPick(items, { title: project.name + ' · Browser' });
+    const url = browserUrl(selected?.url);
     if (url) await run('simpleBrowser.show', url);
+    if (selected?.command) await run(selected.command);
   });
 
   const workspaceTasks = async () => (await vscode.tasks.fetchTasks()).filter(task =>
@@ -201,13 +251,37 @@ function activate(context) {
     const label = await vscode.window.showQuickPick((await workspaceTasks()).map(taskLabel), { placeHolder: 'Save a workspace task' });
     if (label) await save(project, 'tasks', label);
   });
-  register('task', async () => {
+  async function pickDock(showControls) {
     const project = await current();
-    if (!project || !vscode.workspace.isTrusted) return;
-    const available = (await workspaceTasks()).filter(task => project.tasks.includes(taskLabel(task)));
-    const picked = await vscode.window.showQuickPick(available.map(task => ({ label: taskLabel(task), task })), { placeHolder: 'Run a saved workspace task' });
-    if (picked) await vscode.tasks.executeTask(picked.task);
-  });
+    if (!project) return;
+    // Task providers can start discovery work. Read saved labels until a task is selected.
+    const trusted = vscode.workspace.isTrusted;
+    const items = trusted ? project.tasks.map(label => ({ label, taskLabel: label })) : [];
+    if (showControls) {
+      items.push({ label: '$(terminal) Focus Terminal', command: 'tamlwit.terminal' });
+      if (trusted) items.push({ label: '$(add) Save a Workspace Task', command: 'tamlwit.addTask' });
+    }
+    if (!items.length) {
+      await vscode.window.showInformationMessage(trusted ? 'Save a workspace task first.' : 'Workspace trust is required to run tasks.');
+      return;
+    }
+    const selected = await vscode.window.showQuickPick(items, { title: project.name + ' · Dock' });
+    if (selected?.command) {
+      await run(selected.command);
+    } else if (selected?.taskLabel && vscode.workspace.isTrusted) {
+      const matches = (await workspaceTasks()).filter(task => taskLabel(task) === selected.taskLabel);
+      if (matches.length === 1) await vscode.tasks.executeTask(matches[0]);
+      else if (matches.length > 1) {
+        const picked = await vscode.window.showQuickPick(
+          matches.map(task => ({ label: taskLabel(task), description: task.detail, task })),
+          { placeHolder: 'Choose a matching workspace task' }
+        );
+        if (picked) await vscode.tasks.executeTask(picked.task);
+      } else await vscode.window.showWarningMessage('This saved task is unavailable in the active workspace.');
+    }
+  }
+  register('task', () => pickDock(false));
+  register('dock', () => pickDock(true));
   void report(refresh);
 }
 

@@ -17,7 +17,9 @@ exports.run = async () => {
     await extension.activate();
     const commands = await vscode.commands.getCommands();
     assert.ok(commands.includes('tamlwit.switch'));
-    assert.ok(commands.includes('tamlwit.ai'));
+    for (const command of ['code', 'ai', 'dock', 'git', 'browser']) {
+      assert.ok(commands.includes('tamlwit.' + command), command + ' is registered');
+    }
     assert.equal(vscode.workspace.getConfiguration('terminal.integrated').get('scrollback'), 3000);
     assert.equal(vscode.workspace.getConfiguration('workbench').get('reduceMotion'), 'on');
   }

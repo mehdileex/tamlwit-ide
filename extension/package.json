@@ -125,6 +125,11 @@
         "command": "tamlwit.task",
         "title": "Run Workspace Task",
         "category": "Tamlwit"
+      },
+      {
+        "command": "tamlwit.dock",
+        "title": "Open Project Dock",
+        "category": "Tamlwit"
       }
     ],
     "keybindings": [
