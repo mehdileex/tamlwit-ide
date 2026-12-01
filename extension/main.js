@@ -10,6 +10,7 @@ function activate(context) {
   const store = new Projects(context.globalStorageUri.fsPath);
   const events = new vscode.EventEmitter();
   const workbenchRefresh = 'tamlwit.workbench.refresh';
+  let toolPage = 'code';
   const hasProjectStrip = vscode.commands.getCommands().then(commands => commands.includes(workbenchRefresh));
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
   status.command = 'tamlwit.switch';
@@ -166,6 +167,7 @@ function activate(context) {
     const active = await activeProject(projects);
     return {
       active: active?.id,
+      page: toolPage,
       projects: ordered(projects).map(({ id, name, group }) => ({ id, name, group }))
     };
   }), vscode.commands.registerCommand('tamlwit.workbench.open', async id => {
@@ -226,16 +228,24 @@ function activate(context) {
   let agentsSetup;
   context.subscriptions.push({ dispose: () => agentsSetup?.dispose() });
 
-  async function enterToolPage() {
+  async function selectPage(page) {
+    toolPage = page;
+    if (!await hasProjectStrip) return false;
+    await run('tamlwit.workbench.layout', page);
+    await run(workbenchRefresh);
+    return true;
+  }
+
+  async function enterToolPage(page) {
     const editor = vscode.window.activeTextEditor;
     if (editor) codeEditor = editor;
+    if (await selectPage(page)) return;
     await run('workbench.action.closeSidebar');
     await run('workbench.action.closeAuxiliaryBar');
     await run('workbench.action.closePanel');
   }
 
-  register('code', async () => {
-    await run('workbench.view.explorer');
+  async function restoreCodeEditor() {
     if (codeEditor) {
       const { document, selection, viewColumn } = codeEditor;
       codeEditor = undefined;
@@ -243,11 +253,20 @@ function activate(context) {
         await vscode.window.showTextDocument(document, { viewColumn, selection, preserveFocus: true });
       }
     }
+  }
+  register('code', async () => {
+    await selectPage('code');
+    await run('workbench.view.explorer');
+    await restoreCodeEditor();
   });
-  register('git', () => run('workbench.view.scm'));
+  register('git', async () => {
+    await selectPage('git');
+    await restoreCodeEditor();
+    await run('workbench.view.scm');
+  });
   register('terminal', () => run('workbench.action.terminal.focus'));
   register('ai', async () => {
-    await enterToolPage();
+    await enterToolPage('ai');
     if (vscode.extensions.getExtension('hungtienhuang.t3-vscode')) {
       // Open the client's session picker. The preview defaults to opening sessions in editors.
       await run('t3-vscode.showThreads');
@@ -286,6 +305,16 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
   register('browser', async () => {
     const project = await current();
     if (!project) return;
+    const browserCommand = 'workbench.action.browser.open';
+    if ((await vscode.commands.getCommands()).includes(browserCommand)) {
+      await enterToolPage('browser');
+      await run(browserCommand, 'https://www.google.com/');
+      return;
+    }
+    if (await hasProjectStrip) {
+      await vscode.window.showInformationMessage('This preview needs a newer Code OSS host for the integrated browser.');
+      return;
+    }
     const items = [
       ...project.urls.map(url => ({ label: url, url })),
       { label: '$(add) Save a URL', command: 'tamlwit.addUrl' }
@@ -295,7 +324,7 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
       : await vscode.window.showQuickPick(items, { title: project.name + ' · Browser' });
     const url = browserUrl(selected?.url);
     if (url) {
-      await enterToolPage();
+      await enterToolPage('browser');
       await run('simpleBrowser.api.open', vscode.Uri.parse(url), { viewColumn: vscode.ViewColumn.Active });
     } else if (selected?.command) {
       await run(selected.command);
@@ -342,7 +371,13 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     }
   }
   register('task', () => pickDock(false));
-  register('dock', () => pickDock(true));
+  register('dock', async () => {
+    if (!await hasProjectStrip) return pickDock(true);
+    const editor = vscode.window.activeTextEditor;
+    if (editor) codeEditor = editor;
+    await run('workbench.action.terminal.focus');
+    await selectPage('dock');
+  });
   void report(refresh);
 }
 
