@@ -9,6 +9,8 @@ const { Projects, ordered, browserUrl } = require('./projects');
 function activate(context) {
   const store = new Projects(context.globalStorageUri.fsPath);
   const events = new vscode.EventEmitter();
+  const workbenchRefresh = 'tamlwit.workbench.refresh';
+  const hasProjectStrip = vscode.commands.getCommands().then(commands => commands.includes(workbenchRefresh));
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
   status.command = 'tamlwit.switch';
   status.text = '$(project) Projects';
@@ -31,6 +33,7 @@ function activate(context) {
     const active = await activeProject(await store.read());
     status.text = active ? '$(project) ' + active.name.replaceAll('$', '＄') : '$(project) Projects';
     events.fire();
+    if (await hasProjectStrip) await vscode.commands.executeCommand(workbenchRefresh);
   }
 
   async function report(action) {
@@ -158,6 +161,16 @@ function activate(context) {
     await refresh();
   });
   register('open', item => open(item?.project));
+  context.subscriptions.push(vscode.commands.registerCommand('tamlwit.workbench.projects', async () => {
+    const projects = await store.read();
+    const active = await activeProject(projects);
+    return {
+      active: active?.id,
+      projects: ordered(projects).map(({ id, name, group }) => ({ id, name, group }))
+    };
+  }), vscode.commands.registerCommand('tamlwit.workbench.open', async id => {
+    await report(async () => open((await store.read()).find(project => project.id === id)));
+  }));
   register('switch', async () => open(await pick(await store.read(), 'Switch project')));
   for (const [name, direction] of [['next', 1], ['previous', -1]]) {
     register(name, async () => {

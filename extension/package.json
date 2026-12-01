@@ -10,7 +10,8 @@
   },
   "main": "./main.js",
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onCommand:tamlwit.workbench.projects"
   ],
   "extensionKind": [
     "ui"

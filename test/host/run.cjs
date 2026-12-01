@@ -17,6 +17,9 @@ exports.run = async () => {
     await extension.activate();
     const commands = await vscode.commands.getCommands();
     assert.ok(commands.includes('tamlwit.switch'));
+    const state = await vscode.commands.executeCommand('tamlwit.workbench.projects');
+    assert.deepEqual(state.projects, []);
+    assert.equal(state.active, undefined);
     for (const command of ['code', 'ai', 'dock', 'git', 'browser']) {
       assert.ok(commands.includes('tamlwit.' + command), command + ' is registered');
     }

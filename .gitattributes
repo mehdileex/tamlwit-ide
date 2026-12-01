@@ -1,0 +1,2 @@
+# Unified diffs contain structural context whitespace.
+code-oss/*.patch whitespace=-blank-at-eol,-space-before-tab

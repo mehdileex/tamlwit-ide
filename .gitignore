@@ -1,8 +1,11 @@
 *
 !.gitignore
+!.gitattributes
 !README.md
 !LICENSE
 !package.json
+!code-oss/
+!code-oss/project-strip.patch
 !extension/
 !extension/**
 !scripts/
