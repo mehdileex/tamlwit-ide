@@ -42,7 +42,9 @@ mkdir -p "$profile/app" "$profile/extensions/tamlwit.tamlwit" "$applications" "$
 install -m 755 "$source_dir/launcher" "$profile/app/tamlwit-ide"
 install -m 755 "$source_dir/install.sh" "$profile/app/install.sh"
 install -m 644 "$source_dir/settings.json" "$source_dir/keybindings.json" "$source_dir/icon.svg" "$profile/app/"
-install -m 644 "$source_dir/extension/"* "$profile/extensions/tamlwit.tamlwit/"
+install -m 644 "$source_dir/extension/"{main.js,projects.js,package.json,sidebar.svg,LICENSE} "$profile/extensions/tamlwit.tamlwit/"
+mkdir -p "$profile/extensions/tamlwit.tamlwit/themes"
+install -m 644 "$source_dir/extension/themes/tamlwit-dark.json" "$profile/extensions/tamlwit.tamlwit/themes/"
 if [[ -n $code ]]; then printf '%s\n' "$code" > "$profile/host"; fi
 
 # A symlink keeps the command usable from shells without a platform desktop.

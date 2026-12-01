@@ -21,6 +21,7 @@ bash install.sh --code "$sandbox/fake-code"
 cli="$HOME/bin/tamlwit-ide"
 VSCODE_IPC_HOOK_CLI=unrelated "$cli" --version
 test -f "$TAMLWIT_HOME/extensions/tamlwit.tamlwit/main.js"
+test -f "$TAMLWIT_HOME/extensions/tamlwit.tamlwit/themes/tamlwit-dark.json"
 test -f "$TAMLWIT_HOME/user-data/User/keybindings.json"
 if [[ $(uname -s) == Darwin ]]; then
   test -x "$HOME/Applications/Tamlwit IDE.app/Contents/MacOS/tamlwit-ide"

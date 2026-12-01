@@ -17,6 +17,7 @@ trap 'rm -rf -- "$build"' EXIT
 destination="$build/$name"
 mkdir -p dist "$destination/extension"
 cp extension/{main.js,projects.js,package.json,sidebar.svg} "$destination/extension/"
+cp -R extension/themes "$destination/extension/"
 cp LICENSE "$destination/extension/"
 cp packaging/{install.sh,settings.json,keybindings.json,icon.svg} README.md LICENSE "$destination/"
 cp packaging/tamlwit-ide "$destination/launcher"

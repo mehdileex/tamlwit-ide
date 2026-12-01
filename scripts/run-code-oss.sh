@@ -30,10 +30,23 @@ extensions="$profile/extensions"
 mkdir -p "$runtime/User" "$extensions/tamlwit.tamlwit"
 for file in settings.json keybindings.json; do
   if [[ ! -e "$runtime/User/$file" ]]; then
-    cp "$repo/packaging/$file" "$runtime/User/$file"
+    if [[ $file == settings.json ]]; then
+      node -e '
+        const fs = require("node:fs");
+        const settings = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+        settings["tamlwit.openInNewWindow"] = true;
+        settings["workbench.colorTheme"] = "Tamlwit Dark";
+        settings["window.restoreWindows"] = "one";
+        fs.writeFileSync(process.argv[2], JSON.stringify(settings, null, 2) + "\n", { flag: "wx" });
+      ' "$repo/packaging/$file" "$runtime/User/$file"
+    else
+      cp "$repo/packaging/$file" "$runtime/User/$file"
+    fi
   fi
 done
 cp "$repo/extension/"{main.js,projects.js,package.json,sidebar.svg} "$extensions/tamlwit.tamlwit/"
+mkdir -p "$extensions/tamlwit.tamlwit/themes"
+cp "$repo/extension/themes/tamlwit-dark.json" "$extensions/tamlwit.tamlwit/themes/"
 for arg in "$@"; do
   case "$arg" in
     --user-data-dir|--user-data-dir=*|--extensions-dir|--extensions-dir=*|--profile|--profile=*)

@@ -220,9 +220,16 @@
           "type": "boolean",
           "default": false,
           "scope": "application",
-          "description": "Keep a native window open per active project. Additional windows consume RAM and may keep language servers active."
+          "description": "Focus an existing workspace window or open one on first visit. Open projects retain independent editor and terminal state and can keep language servers active."
         }
       }
-    }
+    },
+    "themes": [
+      {
+        "label": "Tamlwit Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/tamlwit-dark.json"
+      }
+    ]
   }
 }
