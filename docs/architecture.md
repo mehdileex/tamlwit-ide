@@ -12,7 +12,7 @@ Bookmarks and task selections are per registry record. The browser view delegate
 
 ## Conversation integration
 
-Tamlwit uses the published command from the T3 VSCode manifest when that extension is installed. Pairing, project selection on the T3 server, account handling, session persistence, conversation tabs, timeline and diff navigation are owned by the client and backend. Tamlwit does not copy credentials or run a background T3 server. The optional T3 client can bring its own webview, activation hooks and rendering cost. Its session mapping and long-conversation behavior require validation against the approved backend. Tamlwit cannot virtualize or cap the platform client's conversation history through the VS Code API.
+On the standalone Code OSS host, the first visit to Agents starts one bundled T3 Code process for the application. The Electron main process owns it, binds it to an available IPv4 loopback port and stops it when Tamlwit quits. T3 stores its projects and conversations under the isolated Tamlwit user-data directory. Each trusted local folder is registered with T3 on first use. The embedded T3 web client uses a short-lived, one-time pairing link and opens in the dedicated Agents tab through the host's Chromium browser view. Codex uses the local Codex CLI and its own sign-in; Tamlwit does not copy credentials. The extension-only host retains its optional external client integration.
 
 ## Offline distribution
 

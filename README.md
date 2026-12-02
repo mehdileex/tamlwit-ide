@@ -2,6 +2,8 @@
 
 Tamlwit IDE is a project-first desktop launcher for the official Visual Studio Code editor. It gives you a separate development profile, a project switcher, PhpStorm-style navigation shortcuts, and access to native editors, source control, tasks, terminals and project browser bookmarks. The default profile is tuned for a single window on GPU-less VDI.
 
+For the standalone macOS build with bundled Agents, see [Code OSS assembly](docs/code-oss.md#assemble-the-standalone-mac-app). The installer below covers the extension-based edition.
+
 ## Install or update
 
 Requirements are an Apple Silicon Mac or an x86_64 Rocky Linux 9 workstation with the graphical libraries required by VS Code, plus the official VS Code CLI (1.100 or newer). The application package contains the project extension, settings, shortcuts and launcher. Microsoft distributes its host archive separately. [VS Code system requirements](https://code.visualstudio.com/docs/supporting/requirements) · [Official downloads](https://code.visualstudio.com/download)

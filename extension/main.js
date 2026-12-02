@@ -279,7 +279,13 @@ function activate(context) {
   });
   register('terminal', () => run('workbench.action.terminal.focus'));
   register('ai', async () => {
+    if (!vscode.workspace.isTrusted) {
+      await vscode.window.showWarningMessage('Trust this workspace before starting Agents.');
+      return;
+    }
     await enterToolPage('ai');
+    if ((await initialCommands).includes('tamlwit.workbench.openAgents')
+        && await run('tamlwit.workbench.openAgents')) return;
     if (vscode.extensions.getExtension('hungtienhuang.t3-vscode')) {
       if ((await initialCommands).includes('tamlwit.workbench.revealEditor')
           && await run('tamlwit.workbench.revealEditor', 'ai')) return;
@@ -404,6 +410,8 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     const page = context.workspaceState.get(lastPageKey + ':' + project.id);
     if (page === 'git') {
       await run('tamlwit.git');
+    } else if (page === 'ai') {
+      await run('tamlwit.ai');
     } else if (page === 'browser' && (await initialCommands).includes('tamlwit.workbench.revealEditor')) {
       if (await run('tamlwit.workbench.revealEditor', 'browser') && toolPage === 'code') await enterToolPage('browser');
     }
