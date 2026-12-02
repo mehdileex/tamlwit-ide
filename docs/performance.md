@@ -46,3 +46,7 @@ The tests used ten disposable, independent Git repositories and local desktop au
 | Development build with direct native focus, 10 loaded projects | 20 | 481 ms | 110–1,214 ms |
 
 The ten-project run keeps one native workbench per loaded project. One process-tree snapshot reported 2,522 MiB of summed resident memory with 11 renderers and 27.8% aggregate CPU. This is an instantaneous process sample during the test, and shared pages can be counted repeatedly. It cannot establish idle CPU, memory leaks, background language-server cost, or Rocky VDI performance. The ten-project test missed the 200 ms warm target.
+
+The signed Mac application opened all ten fixtures and restored the same Codex conversation and reply after a graceful restart. A separate restart restored the pinned integrated Browser page in the same canonical workspace. The packaged warm-focus probe did not produce a reliable latency series. The figures above distinguish the signed package's cold-open timings from the development build's warm timings.
+
+The Rocky CI smoke runs on glibc 2.34, without network access and as an unprivileged user. It starts Electron under Xvfb with GPU acceleration disabled and rejects native loader errors. Live Compose metadata discovery and the `sh` fallback run against a separate fixture container. This validates startup and shell selection. Interactive VDI performance and Docker terminal survival after a restart require broader coverage.
