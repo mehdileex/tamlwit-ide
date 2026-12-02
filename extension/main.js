@@ -70,7 +70,10 @@ function activate(context) {
     }
     if (project.root === await workspacePath()) return refresh();
     const newWindow = vscode.workspace.getConfiguration('tamlwit').get('openInNewWindow');
-    await run('vscode.openFolder', vscode.Uri.file(project.root), {
+    const folder = vscode.Uri.file(project.root);
+    if (newWindow && (await initialCommands).includes('tamlwit.workbench.focusProject')
+        && await run('tamlwit.workbench.focusProject', folder)) return;
+    await run('vscode.openFolder', folder, {
       forceNewWindow: newWindow, forceReuseWindow: !newWindow
     });
   }

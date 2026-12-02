@@ -691,7 +691,7 @@ index 9fd23700..d897cfc2 100644
  				this.cachedWindowControlHeight = newHeight;
  				this.nativeHostService.updateWindowControls({
 diff --git a/src/vs/workbench/electron-browser/window.ts b/src/vs/workbench/electron-browser/window.ts
-index 8bccfdce..993b3f56 100644
+index 8bccfdce..b3be65b6 100644
 --- a/src/vs/workbench/electron-browser/window.ts
 +++ b/src/vs/workbench/electron-browser/window.ts
 @@ -3,6 +3,11 @@
@@ -715,10 +715,37 @@ index 8bccfdce..993b3f56 100644
  import { LifecyclePhase, ILifecycleService, WillShutdownEvent, ShutdownReason, BeforeShutdownErrorEvent, BeforeShutdownEvent } from '../services/lifecycle/common/lifecycle.js';
  import { IUnattendedRestartService } from '../services/lifecycle/common/unattendedRestart.js';
  import { IUnattendedRestartReadinessProvider, UnattendedRestartChannelName } from '../../platform/lifecycle/common/unattendedRestart.js';
-@@ -86,6 +91,74 @@ import { nativeHoverDelegate } from '../../platform/hover/browser/hover.js';
+@@ -41,13 +46,13 @@ import { INotificationService, NeverShowAgainScope, NotificationPriority, Severi
+ import { IKeybindingService } from '../../platform/keybinding/common/keybinding.js';
+ import { INativeWorkbenchEnvironmentService } from '../services/environment/electron-browser/environmentService.js';
+ import { IAccessibilityService, AccessibilitySupport } from '../../platform/accessibility/common/accessibility.js';
+-import { WorkbenchState, IWorkspaceContextService } from '../../platform/workspace/common/workspace.js';
++import { WorkbenchState, IWorkspaceContextService, isSingleFolderWorkspaceIdentifier } from '../../platform/workspace/common/workspace.js';
+ import { coalesce } from '../../base/common/arrays.js';
+ import { ConfigurationTarget, IConfigurationService } from '../../platform/configuration/common/configuration.js';
+ import { IStorageService, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
+ import { IOpenerService, IResolvedExternalUri, OpenOptions } from '../../platform/opener/common/opener.js';
+ import { Schemas } from '../../base/common/network.js';
+-import { INativeHostService } from '../../platform/native/common/native.js';
++import { FocusMode, INativeHostService } from '../../platform/native/common/native.js';
+ import { posix } from '../../base/common/path.js';
+ import { ITunnelService, RemoteTunnel, extractLocalHostUriMetaDataForPortMapping, extractQueryLocalHostUriMetaDataForPortMapping } from '../../platform/tunnel/common/tunnel.js';
+ import { IWorkbenchLayoutService, positionFromString, Position } from '../services/layout/browser/layoutService.js';
+@@ -86,6 +91,85 @@ import { nativeHoverDelegate } from '../../platform/hover/browser/hover.js';
  import { WINDOW_ACTIVE_BORDER, WINDOW_INACTIVE_BORDER } from '../common/theme.js';
  import { IContextMenuService } from '../../platform/contextview/browser/contextView.js';
  
++CommandsRegistry.registerCommand('tamlwit.workbench.focusProject', async (accessor, root: URI) => {
++	const native = accessor.get(INativeHostService);
++	const target = (await native.getWindows({ includeAuxiliaryWindows: false })).find(window =>
++		isSingleFolderWorkspaceIdentifier(window.workspace) && window.workspace.uri.fsPath === root.fsPath);
++	if (!target) {
++		return false;
++	}
++	await native.focusWindow({ targetWindowId: target.id, mode: FocusMode.Force });
++	return true;
++});
++
 +const agentsRouteKey = 'tamlwit.agents.threadRoute';
 +const observedAgentsInputs = new WeakMap<BrowserEditorInput, IDisposable>();
 +const threadRoute = /^\/(?:threads\/)?[\w-]+\/[0-9a-f-]{36}$/i;
