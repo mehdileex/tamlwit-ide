@@ -34,10 +34,10 @@ index 53c12af..452dd94 100644
  		{
 diff --git a/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
 new file mode 100644
-index 0000000..079990e
+index 0000000..da5279a
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,120 @@
 +.monaco-workbench .part.titlebar.tamlwit-shell {
 +	display: flex;
 +	flex-direction: column;
@@ -46,6 +46,8 @@ index 0000000..079990e
 +}
 +
 +.monaco-workbench .part.titlebar.tamlwit-shell > .titlebar-container {
++	/* Keep Code OSS’s absolute drag region inside the project rail. */
++	position: relative;
 +	flex: 0 0 36px;
 +	height: 36px;
 +	background: #171b19;
@@ -77,6 +79,8 @@ index 0000000..079990e
 +}
 +
 +.tamlwit-project-tools {
++	position: relative;
++	z-index: 2;
 +	box-sizing: border-box;
 +	flex: 1 1 auto;
 +	min-height: 0;
@@ -89,6 +93,7 @@ index 0000000..079990e
 +
 +.tamlwit-project-strip button,
 +.tamlwit-project-tools button {
++	-webkit-app-region: no-drag;
 +	display: inline-flex;
 +	align-items: center;
 +	gap: 7px;
