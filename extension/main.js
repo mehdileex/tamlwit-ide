@@ -249,23 +249,29 @@ function activate(context) {
     await run('workbench.action.closePanel');
   }
 
-  async function restoreCodeEditor() {
+  async function restoreCodeEditor(restoreFromHistory) {
     if (codeEditor) {
       const { document, selection, viewColumn } = codeEditor;
       codeEditor = undefined;
       if (!document.isClosed) {
         await vscode.window.showTextDocument(document, { viewColumn, selection, preserveFocus: true });
+        return;
       }
+    }
+    if (restoreFromHistory && (await initialCommands).includes('tamlwit.workbench.revealEditor')) {
+      await run('tamlwit.workbench.revealEditor', 'code');
     }
   }
   register('code', async () => {
+    const returning = toolPage !== 'code';
     await selectPage('code');
     await run('workbench.view.explorer');
-    await restoreCodeEditor();
+    await restoreCodeEditor(returning);
   });
   register('git', async () => {
+    const returning = toolPage !== 'code' && toolPage !== 'git';
     await selectPage('git');
-    await restoreCodeEditor();
+    await restoreCodeEditor(returning);
     await run('workbench.view.scm');
   });
   register('terminal', () => run('workbench.action.terminal.focus'));
@@ -312,7 +318,8 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     const browserCommand = 'workbench.action.browser.open';
     if ((await initialCommands).includes(browserCommand)) {
       await enterToolPage('browser');
-      const reused = await hasProjectStrip && await run('tamlwit.workbench.revealBrowser');
+      const canRestore = (await initialCommands).includes('tamlwit.workbench.revealEditor');
+      const reused = canRestore && await run('tamlwit.workbench.revealEditor', 'browser');
       if (!reused) await run(browserCommand, 'https://www.google.com/');
       return;
     }
@@ -392,8 +399,8 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     const page = context.workspaceState.get(lastPageKey + ':' + project.id);
     if (page === 'git') {
       await run('tamlwit.git');
-    } else if (page === 'browser' && (await initialCommands).includes('tamlwit.workbench.revealBrowser')) {
-      if (await run('tamlwit.workbench.revealBrowser') && toolPage === 'code') await enterToolPage('browser');
+    } else if (page === 'browser' && (await initialCommands).includes('tamlwit.workbench.revealEditor')) {
+      if (await run('tamlwit.workbench.revealEditor', 'browser') && toolPage === 'code') await enterToolPage('browser');
     }
   });
 }

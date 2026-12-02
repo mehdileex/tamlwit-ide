@@ -19,4 +19,6 @@ bash scripts/run-code-oss.sh ./code-oss-1.148.0 /path/to/sample-workspace
 
 Use **+** in the strip to register two folders, then click the other project. The window should open the selected folder and mark it as current. **Dock** should show the selected checkout’s terminals. Its **Run saved task** button resolves tasks only in the active trusted checkout. Open **Agents** after pairing the optional client with an approved backend. Enable `window.titleBarStyle: "custom"` and restart if your system is using a native title bar.
 
+To check Browser against a compiled 1.148.0 checkout, run `bash test/native-browser-smoke.sh ./code-oss-1.148.0`. The test hosts a fixture on loopback, confirms Chromium requests it, reopens the same tab, and returns to the previously open code editor. It creates a separate test profile.
+
 The preview launcher uses a dedicated user-data and extension directory. Set `TAMLWIT_OSS_HOME` to choose a disposable location. Official VS Code and the release launcher can continue running separately.

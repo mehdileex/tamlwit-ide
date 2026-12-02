@@ -155,10 +155,10 @@ index 0000000..079990e
 +}
 diff --git a/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
 new file mode 100644
-index 0000000..e9a8ed3
+index 0000000..c8c94f4
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,161 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Tamlwit IDE contributors. All rights reserved.
 + *  Licensed under the MIT License. See LICENSE.txt in the project root for license information.
@@ -181,10 +181,11 @@ index 0000000..e9a8ed3
 +
 +const refreshCommand = 'tamlwit.workbench.refresh';
 +CommandsRegistry.registerCommand(refreshCommand, () => undefined);
-+CommandsRegistry.registerCommand('tamlwit.workbench.revealBrowser', async accessor => {
++CommandsRegistry.registerCommand('tamlwit.workbench.revealEditor', async (accessor, page: 'browser' | 'code') => {
 +	const editors = accessor.get(IEditorService);
++	const schemes = page === 'browser' ? ['vscode-browser'] : ['file', 'untitled', 'vscode-remote'];
 +	const existing = editors.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)
-+		.find(({ editor }) => editor.resource?.scheme === 'vscode-browser');
++		.find(({ editor }) => editor.resource && schemes.includes(editor.resource.scheme));
 +	if (!existing) {
 +		return false;
 +	}
