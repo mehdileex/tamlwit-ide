@@ -1,6 +1,8 @@
 {
   "window.title": "${rootName} — Tamlwit IDE",
   "workbench.reduceMotion": "on",
+  "workbench.modernUIFrostedGlass": false,
+  "chat.disableAIFeatures": true,
   "workbench.startupEditor": "none",
   "workbench.editor.limit.enabled": true,
   "workbench.editor.limit.value": 30,

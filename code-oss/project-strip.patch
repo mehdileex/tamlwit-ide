@@ -34,10 +34,10 @@ index 53c12af..452dd94 100644
  		{
 diff --git a/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
 new file mode 100644
-index 0000000..da5279a
+index 0000000..39df8fe
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,124 @@
 +.monaco-workbench .part.titlebar.tamlwit-shell {
 +	display: flex;
 +	flex-direction: column;
@@ -158,12 +158,16 @@ index 0000000..da5279a
 +.monaco-workbench.mac .part.titlebar.tamlwit-shell > .titlebar-container {
 +	padding-inline-start: 76px;
 +}
++
++.tamlwit-project-tools button[hidden] {
++	display: none;
++}
 diff --git a/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
 new file mode 100644
-index 0000000..0ae57bf
+index 0000000..1dbc1f9
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,234 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Tamlwit IDE contributors. All rights reserved.
 + *  Licensed under the MIT License. See LICENSE.txt in the project root for license information.
@@ -253,14 +257,15 @@ index 0000000..0ae57bf
 +});
 +CommandsRegistry.registerCommand('tamlwit.workbench.layout', (accessor, page: string) => {
 +	const layout = accessor.get(IWorkbenchLayoutService);
-+	if (page !== 'dock' && layout.isPanelMaximized()) {
++	const terminal = page === 'dock' || page === 'terminal';
++	if (!terminal && layout.isPanelMaximized()) {
 +		layout.toggleMaximizedPanel();
 +	}
 +	layout.setPartHidden(page !== 'code', Parts.ACTIVITYBAR_PART);
 +	layout.setPartHidden(page !== 'code' && page !== 'git', Parts.SIDEBAR_PART);
 +	layout.setPartHidden(true, Parts.AUXILIARYBAR_PART);
-+	layout.setPartHidden(page !== 'dock', Parts.PANEL_PART);
-+	if (page === 'dock' && !layout.isPanelMaximized()) {
++	layout.setPartHidden(!terminal, Parts.PANEL_PART);
++	if (terminal && !layout.isPanelMaximized()) {
 +		layout.toggleMaximizedPanel();
 +	}
 +});
@@ -268,7 +273,8 @@ index 0000000..0ae57bf
 +const tools = [
 +	['Code', 'code', 'code'],
 +	['Agents', 'ai', 'comment-discussion'],
-+	['Dock', 'dock', 'terminal'],
++	['Terminal', 'terminal', 'terminal'],
++	['Dock', 'dock', 'tools'],
 +	['Git', 'git', 'source-control'],
 +	['Browser', 'browser', 'globe'],
 +] as const;
@@ -315,7 +321,12 @@ index 0000000..0ae57bf
 +			// The extension is optional in a development checkout.
 +			return;
 +		}
-+		if (revision !== this.revision || !state || JSON.stringify(state) === JSON.stringify(this.previous)) {
++		if (revision !== this.revision || !state) {
++			return;
++		}
++		if (state.active === this.previous?.active && JSON.stringify(state.projects) === JSON.stringify(this.previous?.projects)) {
++			this.previous = state;
++			this.updateActions(state.page);
 +			return;
 +		}
 +
@@ -341,11 +352,10 @@ index 0000000..0ae57bf
 +				const glyph = $('span.codicon.codicon-' + icon);
 +				glyph.setAttribute('aria-hidden', 'true');
 +				button.prepend(glyph);
-+				button.setAttribute('aria-pressed', String(command === (state.page ?? 'code')));
 +			}
-+			if (state.page === 'dock') {
-+				this.createButton(this.actions, 'Run saved task', 'dock-task', 'tamlwit.task').classList.add('tamlwit-page-action');
-+			}
++			this.createButton(this.actions, 'Docker', 'terminal-docker', 'tamlwit.docker').classList.add('tamlwit-page-action');
++			this.createButton(this.actions, 'Run saved task', 'dock-task', 'tamlwit.task').classList.add('tamlwit-page-action');
++			this.updateActions(state.page);
 +		}
 +		this.fallback.hidden = true;
 +		this.element.hidden = false;
@@ -357,6 +367,18 @@ index 0000000..0ae57bf
 +			if (focusKey && button.dataset.key === focusKey) {
 +				button.focus({ preventScroll: true });
 +				break;
++			}
++		}
++	}
++
++	private updateActions(page = 'code'): void {
++		for (const button of this.actions.querySelectorAll('button')) {
++			if (button.dataset.key === 'terminal-docker') {
++				button.hidden = page !== 'terminal';
++			} else if (button.dataset.key === 'dock-task') {
++				button.hidden = page !== 'dock';
++			} else {
++				button.setAttribute('aria-pressed', String(button.dataset.key === page));
 +			}
 +		}
 +	}

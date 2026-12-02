@@ -12,7 +12,7 @@ esac
 test -f "$resources/app/product.json"
 builtin="$resources/app/extensions/tamlwit"
 mkdir -p "$builtin/themes"
-cp "$repo/extension/"{main.js,projects.js,package.json,sidebar.svg} "$builtin/"
+cp "$repo/extension/"{main.js,projects.js,docker.js,package.json,sidebar.svg} "$builtin/"
 cp "$repo/extension/themes/tamlwit-dark.json" "$builtin/themes/"
 cp "$repo/LICENSE" "$builtin/LICENSE"
 node - "$repo" "$builtin/package.json" <<'NODE'

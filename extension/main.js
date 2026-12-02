@@ -1,6 +1,7 @@
 'use strict';
 
 const vscode = require('vscode');
+const docker = require('./docker');
 const { realpath } = require('node:fs/promises');
 const { basename } = require('node:path');
 const { randomUUID } = require('node:crypto');
@@ -234,7 +235,7 @@ function activate(context) {
     toolPage = page;
     if (!await hasProjectStrip) return false;
     await run('tamlwit.workbench.layout', page);
-    if (page !== 'dock' && (await initialCommands).includes('tamlwit.workbench.focusToolTabs')) {
+    if (!['dock', 'terminal'].includes(page) && (await initialCommands).includes('tamlwit.workbench.focusToolTabs')) {
       await run('tamlwit.workbench.focusToolTabs', page === 'git' ? 'code' : page);
     }
     const project = await activeProject(await store.read());
@@ -277,7 +278,40 @@ function activate(context) {
     await restoreCodeEditor(returning);
     await run('workbench.view.scm');
   });
-  register('terminal', () => run('workbench.action.terminal.focus'));
+  register('terminal', async () => {
+    const editor = vscode.window.activeTextEditor;
+    if (editor) codeEditor = editor;
+    await selectPage('terminal');
+    await run('workbench.action.terminal.focus');
+  });
+  register('docker', async () => {
+    const root = await workspacePath();
+    if (!root || !vscode.workspace.isTrusted) {
+      void vscode.window.showWarningMessage('Open a trusted local folder to use Docker.');
+      return;
+    }
+    const client = await docker.executable();
+    const running = await docker.containers(client, root);
+    if (!running.length) {
+      void vscode.window.showInformationMessage('No running Compose containers match this workspace.');
+      return;
+    }
+    const selected = await vscode.window.showQuickPick(running.map(container => ({
+      label: container.name,
+      description: container.service,
+      detail: container.status,
+      container
+    })), { placeHolder: 'Open a shell in a project container' });
+    if (!selected || await workspacePath() !== root) return;
+    const shell = await docker.shell(client, selected.container.id, root);
+    await selectPage('terminal');
+    vscode.window.createTerminal({
+      name: 'Docker: ' + selected.container.name,
+      shellPath: client,
+      shellArgs: ['exec', '-it', selected.container.id, shell],
+      cwd: root
+    }).show();
+  });
   register('ai', async () => {
     if (!vscode.workspace.isTrusted) {
       await vscode.window.showWarningMessage('Trust this workspace before starting Agents.');
@@ -410,8 +444,8 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     const page = context.workspaceState.get(lastPageKey + ':' + project.id);
     if (page === 'git') {
       await run('tamlwit.git');
-    } else if (page === 'ai') {
-      await run('tamlwit.ai');
+    } else if (page === 'ai' || page === 'dock' || page === 'terminal') {
+      await run('tamlwit.' + page);
     } else if (page === 'browser' && (await initialCommands).includes('tamlwit.workbench.revealEditor')) {
       if (await run('tamlwit.workbench.revealEditor', 'browser') && toolPage === 'code') await enterToolPage('browser');
     }

@@ -227,10 +227,10 @@ index 00000000..6844b9d5
 +}
 diff --git a/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
 new file mode 100644
-index 00000000..da5279af
+index 00000000..c437b868
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,128 @@
 +.monaco-workbench .part.titlebar.tamlwit-shell {
 +	display: flex;
 +	flex-direction: column;
@@ -351,12 +351,20 @@ index 00000000..da5279af
 +.monaco-workbench.mac .part.titlebar.tamlwit-shell > .titlebar-container {
 +	padding-inline-start: 76px;
 +}
++
++.tamlwit-project-tools button[hidden] {
++	display: none;
++}
++
++.tamlwit-agents-view > .browser-navbar {
++	display: none;
++}
 diff --git a/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
 new file mode 100644
-index 00000000..dc7bc2d3
+index 00000000..0e0d0e43
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,234 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Tamlwit IDE contributors. All rights reserved.
 + *  Licensed under the MIT License. See LICENSE.txt in the project root for license information.
@@ -386,7 +394,7 @@ index 00000000..dc7bc2d3
 +
 +function editorTool(editor: ReturnType<IEditorService['getEditors']>[number]['editor']): EditorTool {
 +	if (editor.resource?.scheme === 'vscode-browser') {
-+		return editor.resource.path === '/tamlwit-agents' ? 'ai' : 'browser';
++		return /^\/tamlwit-agents(?:-|$)/.test(editor.resource.path) ? 'ai' : 'browser';
 +	}
 +	if (editor instanceof WebviewInput && /(?:t3Panel|tamlwit[.]agentsSetup)$/.test(editor.viewType)) {
 +		return 'ai';
@@ -446,14 +454,15 @@ index 00000000..dc7bc2d3
 +});
 +CommandsRegistry.registerCommand('tamlwit.workbench.layout', (accessor, page: string) => {
 +	const layout = accessor.get(IWorkbenchLayoutService);
-+	if (page !== 'dock' && layout.isPanelMaximized()) {
++	const terminal = page === 'dock' || page === 'terminal';
++	if (!terminal && layout.isPanelMaximized()) {
 +		layout.toggleMaximizedPanel();
 +	}
 +	layout.setPartHidden(page !== 'code', Parts.ACTIVITYBAR_PART);
 +	layout.setPartHidden(page !== 'code' && page !== 'git', Parts.SIDEBAR_PART);
 +	layout.setPartHidden(true, Parts.AUXILIARYBAR_PART);
-+	layout.setPartHidden(page !== 'dock', Parts.PANEL_PART);
-+	if (page === 'dock' && !layout.isPanelMaximized()) {
++	layout.setPartHidden(!terminal, Parts.PANEL_PART);
++	if (terminal && !layout.isPanelMaximized()) {
 +		layout.toggleMaximizedPanel();
 +	}
 +});
@@ -461,7 +470,8 @@ index 00000000..dc7bc2d3
 +const tools = [
 +	['Code', 'code', 'code'],
 +	['Agents', 'ai', 'comment-discussion'],
-+	['Dock', 'dock', 'terminal'],
++	['Terminal', 'terminal', 'terminal'],
++	['Dock', 'dock', 'tools'],
 +	['Git', 'git', 'source-control'],
 +	['Browser', 'browser', 'globe'],
 +] as const;
@@ -508,7 +518,12 @@ index 00000000..dc7bc2d3
 +			// The extension is optional in a development checkout.
 +			return;
 +		}
-+		if (revision !== this.revision || !state || JSON.stringify(state) === JSON.stringify(this.previous)) {
++		if (revision !== this.revision || !state) {
++			return;
++		}
++		if (state.active === this.previous?.active && JSON.stringify(state.projects) === JSON.stringify(this.previous?.projects)) {
++			this.previous = state;
++			this.updateActions(state.page);
 +			return;
 +		}
 +
@@ -534,11 +549,10 @@ index 00000000..dc7bc2d3
 +				const glyph = $('span.codicon.codicon-' + icon);
 +				glyph.setAttribute('aria-hidden', 'true');
 +				button.prepend(glyph);
-+				button.setAttribute('aria-pressed', String(command === (state.page ?? 'code')));
 +			}
-+			if (state.page === 'dock') {
-+				this.createButton(this.actions, 'Run saved task', 'dock-task', 'tamlwit.task').classList.add('tamlwit-page-action');
-+			}
++			this.createButton(this.actions, 'Docker', 'terminal-docker', 'tamlwit.docker').classList.add('tamlwit-page-action');
++			this.createButton(this.actions, 'Run saved task', 'dock-task', 'tamlwit.task').classList.add('tamlwit-page-action');
++			this.updateActions(state.page);
 +		}
 +		this.fallback.hidden = true;
 +		this.element.hidden = false;
@@ -550,6 +564,18 @@ index 00000000..dc7bc2d3
 +			if (focusKey && button.dataset.key === focusKey) {
 +				button.focus({ preventScroll: true });
 +				break;
++			}
++		}
++	}
++
++	private updateActions(page = 'code'): void {
++		for (const button of this.actions.querySelectorAll('button')) {
++			if (button.dataset.key === 'terminal-docker') {
++				button.hidden = page !== 'terminal';
++			} else if (button.dataset.key === 'dock-task') {
++				button.hidden = page !== 'dock';
++			} else {
++				button.setAttribute('aria-pressed', String(button.dataset.key === page));
 +			}
 +		}
 +	}
@@ -617,19 +643,31 @@ index bfc24071..d5843af8 100644
  		// Center-Adjacent Toolbar
  		if (hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
 diff --git a/src/vs/workbench/contrib/browserView/common/browserEditorInput.ts b/src/vs/workbench/contrib/browserView/common/browserEditorInput.ts
-index 7e5a47be..8e51035e 100644
+index 7e5a47be..b0b52ef6 100644
 --- a/src/vs/workbench/contrib/browserView/common/browserEditorInput.ts
 +++ b/src/vs/workbench/contrib/browserView/common/browserEditorInput.ts
 @@ -303,6 +303,9 @@ export class BrowserEditorInput extends EditorInput {
  	}
  
  	override getName(): string {
-+		if (this._id === 'tamlwit-agents') {
++		if (this._id === 'tamlwit-agents' || this._id.startsWith('tamlwit-agents-')) {
 +			return 'Agents';
 +		}
  		if (this.title) {
  			return truncate(this.title!, MAX_TITLE_LENGTH);
  		}
+diff --git a/src/vs/workbench/contrib/browserView/electron-browser/browserEditor.ts b/src/vs/workbench/contrib/browserView/electron-browser/browserEditor.ts
+index d2c1b618..2f47f178 100644
+--- a/src/vs/workbench/contrib/browserView/electron-browser/browserEditor.ts
++++ b/src/vs/workbench/contrib/browserView/electron-browser/browserEditor.ts
+@@ -549,6 +549,7 @@ export class BrowserEditor extends EditorPane {
+ 			return;
+ 		}
+ 
++		this._browserContainerWrapper.parentElement?.classList.toggle('tamlwit-agents-view', /^\/tamlwit-agents(?:-|$)/.test(input.resource.path));
+ 		this._inputDisposables.clear();
+ 
+ 		let model = input.model;
 diff --git a/src/vs/workbench/electron-browser/parts/titlebar/titlebarPart.ts b/src/vs/workbench/electron-browser/parts/titlebar/titlebarPart.ts
 index 9fd23700..d897cfc2 100644
 --- a/src/vs/workbench/electron-browser/parts/titlebar/titlebarPart.ts
@@ -653,45 +691,98 @@ index 9fd23700..d897cfc2 100644
  				this.cachedWindowControlHeight = newHeight;
  				this.nativeHostService.updateWindowControls({
 diff --git a/src/vs/workbench/electron-browser/window.ts b/src/vs/workbench/electron-browser/window.ts
-index 8bccfdce..18dd857f 100644
+index 8bccfdce..993b3f56 100644
 --- a/src/vs/workbench/electron-browser/window.ts
 +++ b/src/vs/workbench/electron-browser/window.ts
-@@ -3,6 +3,10 @@
+@@ -3,6 +3,11 @@
   *  Licensed under the MIT License. See License.txt in the project root for license information.
   *--------------------------------------------------------------------------------------------*/
  
 +import { BrowserViewUri } from '../../platform/browserView/common/browserViewUri.js';
 +import { IWorkspaceTrustManagementService } from '../../platform/workspace/common/workspaceTrust.js';
 +import { BrowserEditorInput } from '../contrib/browserView/common/browserEditorInput.js';
++import { EditorsOrder } from '../common/editor.js';
 +import { IEditorGroupsService } from '../services/editor/common/editorGroupsService.js';
  import './media/window.css';
  import { localize } from '../../nls.js';
  import { URI } from '../../base/common/uri.js';
-@@ -86,6 +90,31 @@ import { nativeHoverDelegate } from '../../platform/hover/browser/hover.js';
+@@ -26,7 +31,7 @@ import { IMenuService, MenuId, IMenu, MenuItemAction, MenuRegistry } from '../..
+ import { ICommandAction } from '../../platform/action/common/action.js';
+ import { getFlatActionBarActions } from '../../platform/actions/browser/menuEntryActionViewItem.js';
+ import { RunOnceScheduler } from '../../base/common/async.js';
+-import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
++import { Disposable, DisposableStore, MutableDisposable, IDisposable, toDisposable } from '../../base/common/lifecycle.js';
+ import { LifecyclePhase, ILifecycleService, WillShutdownEvent, ShutdownReason, BeforeShutdownErrorEvent, BeforeShutdownEvent } from '../services/lifecycle/common/lifecycle.js';
+ import { IUnattendedRestartService } from '../services/lifecycle/common/unattendedRestart.js';
+ import { IUnattendedRestartReadinessProvider, UnattendedRestartChannelName } from '../../platform/lifecycle/common/unattendedRestart.js';
+@@ -86,6 +91,74 @@ import { nativeHoverDelegate } from '../../platform/hover/browser/hover.js';
  import { WINDOW_ACTIVE_BORDER, WINDOW_INACTIVE_BORDER } from '../common/theme.js';
  import { IContextMenuService } from '../../platform/contextview/browser/contextView.js';
  
-+const tamlwitAgentsView = BrowserViewUri.forId('tamlwit-agents');
++const agentsRouteKey = 'tamlwit.agents.threadRoute';
++const observedAgentsInputs = new WeakMap<BrowserEditorInput, IDisposable>();
++const threadRoute = /^\/(?:threads\/)?[\w-]+\/[0-9a-f-]{36}$/i;
++
 +CommandsRegistry.registerCommand('tamlwit.workbench.openAgents', async accessor => {
 +	if (!accessor.get(IWorkspaceTrustManagementService).isWorkspaceTrusted()) {
 +		throw new Error('Trust this workspace before starting Agents.');
 +	}
 +	const editors = accessor.get(IEditorService);
-+	const groups = accessor.get(IEditorGroupsService);
-+	const group = groups.activeGroup;
++	const group = accessor.get(IEditorGroupsService).activeGroup;
++	const storage = accessor.get(IStorageService);
++	const workspace = accessor.get(IWorkspaceContextService).getWorkspace();
++	const resource = BrowserViewUri.forId('tamlwit-agents-' + workspace.id);
 +	const existing = editors.editors.find((editor): editor is BrowserEditorInput =>
-+		editor instanceof BrowserEditorInput && editor.resource.path === tamlwitAgentsView.path);
++		editor instanceof BrowserEditorInput && editor.resource.path === resource.path);
++	const legacy = group.getEditors(EditorsOrder.SEQUENTIAL).find((editor): editor is BrowserEditorInput =>
++		editor instanceof BrowserEditorInput && editor.resource.path === '/tamlwit-agents');
 +	const target: { url?: string } | undefined = await ipcRenderer.invoke('vscode:tamlwit-openAgents', existing?.url);
 +	if (!target) {
 +		return false;
 +	}
++
++	if (!existing && target.url) {
++		await editors.openEditor({ resource, options: { pinned: true, viewState: { url: target.url } } }, group);
++	}
++	const input = existing ?? editors.editors.find((editor): editor is BrowserEditorInput =>
++		editor instanceof BrowserEditorInput && editor.resource.path === resource.path);
++	if (!input) {
++		return true;
++	}
++	const model = await input.resolve();
++	const previousRoute = legacy?.url ? URL.parse(legacy.url)?.pathname : undefined;
++	const saved = storage.get(agentsRouteKey, StorageScope.WORKSPACE) ?? previousRoute;
++	if (legacy) {
++		await group.closeEditor(legacy);
++	}
++	if (target.url || !observedAgentsInputs.has(input)) {
++		observedAgentsInputs.get(input)?.dispose();
++		const origin = URL.parse(target.url ?? input.url ?? '')?.origin;
++		let pending = target.url && saved && threadRoute.test(saved) && !saved.startsWith('/draft/') ? saved : undefined;
++		const listener = model.onDidNavigate(({ url }) => {
++			const location = URL.parse(url);
++			if (!location || location.origin !== origin) {
++				return;
++			}
++			if (pending && location.pathname === '/') {
++				const route = pending;
++				pending = undefined;
++				input.navigate(location.origin + route);
++			} else if (threadRoute.test(location.pathname) && !location.pathname.startsWith('/draft/')) {
++				storage.store(agentsRouteKey, location.pathname, StorageScope.WORKSPACE, StorageTarget.MACHINE);
++			}
++		});
++		const disposed = Event.once(model.onWillDispose)(() => {
++			observedAgentsInputs.get(input)?.dispose();
++			observedAgentsInputs.delete(input);
++		});
++		observedAgentsInputs.set(input, { dispose() { listener.dispose(); disposed.dispose(); } });
++	}
 +	if (existing) {
 +		if (target.url) {
-+			existing.navigate(target.url);
++			input.navigate(target.url);
 +		}
-+		await group.openEditor(existing, { pinned: true });
-+	} else if (target.url) {
-+		await editors.openEditor({ resource: tamlwitAgentsView, options: { pinned: true, viewState: { url: target.url } } }, group);
++		await group.openEditor(input, { pinned: true });
 +	}
 +	return true;
 +});

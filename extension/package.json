@@ -103,6 +103,11 @@
         "category": "Tamlwit"
       },
       {
+        "command": "tamlwit.docker",
+        "title": "Open Docker Container Terminal",
+        "category": "Tamlwit"
+      },
+      {
         "command": "tamlwit.ai",
         "title": "Show T3 Conversations",
         "category": "Tamlwit"

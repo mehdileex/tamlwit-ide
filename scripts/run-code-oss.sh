@@ -44,7 +44,7 @@ for file in settings.json keybindings.json; do
     fi
   fi
 done
-cp "$repo/extension/"{main.js,projects.js,package.json,sidebar.svg} "$extensions/tamlwit.tamlwit/"
+cp "$repo/extension/"{main.js,projects.js,docker.js,package.json,sidebar.svg} "$extensions/tamlwit.tamlwit/"
 mkdir -p "$extensions/tamlwit.tamlwit/themes"
 cp "$repo/extension/themes/tamlwit-dark.json" "$extensions/tamlwit.tamlwit/themes/"
 arguments=()
