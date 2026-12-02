@@ -321,8 +321,13 @@ function activate(context) {
       return;
     }
     await enterToolPage('ai');
-    if ((await initialCommands).includes('tamlwit.workbench.openAgents')
-        && await run('tamlwit.workbench.openAgents')) return;
+    if ((await initialCommands).includes('tamlwit.workbench.openAgents')) {
+      const opened = await vscode.window.withProgress(
+        { location: vscode.ProgressLocation.Window, title: 'Opening Agents' },
+        () => run('tamlwit.workbench.openAgents')
+      );
+      if (opened) return;
+    }
     if (vscode.extensions.getExtension('hungtienhuang.t3-vscode')) {
       if ((await initialCommands).includes('tamlwit.workbench.revealEditor')
           && await run('tamlwit.workbench.revealEditor', 'ai')) return;

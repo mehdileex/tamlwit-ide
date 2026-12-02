@@ -18,7 +18,7 @@ node -e '
     group: "", pinned: false, urls: [], tasks: []
   }]));
 ' "$registry/projects.json" "$temp/project"
-bash "$repo/scripts/run-code-oss.sh" "$checkout" --disable-telemetry --skip-welcome \
+bash "$repo/scripts/run-code-oss.sh" "$checkout" --disable-telemetry --skip-welcome --disable-workspace-trust \
   --extensionDevelopmentPath="$repo/test/host" --extensionTestsPath="$repo/test/host/native-browser.cjs" \
   --wait "$temp/project" "$temp/project/example.ts" > "$temp/desktop.log" 2>&1 || true
 if [[ -f $TAMLWIT_NATIVE_TEST_OUTPUT.error ]]; then
