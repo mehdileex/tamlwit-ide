@@ -20,6 +20,11 @@ exports.run = async () => {
     }
   });
 
+  let stage = 'start the loopback fixture';
+  const failSafe = setTimeout(async () => {
+    await fs.writeFile(result + '.error', 'Timed out while trying to ' + stage + '.\n');
+    vscode.commands.executeCommand('workbench.action.quit');
+  }, 80000);
   try {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
@@ -28,8 +33,10 @@ exports.run = async () => {
     await extension.activate();
     const run = vscode.commands.executeCommand;
     const uri = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, 'example.ts');
+    stage = 'open the sample editor';
     await vscode.window.showTextDocument(uri);
     assert.equal(await run('tamlwit.workbench.revealEditor', 'browser'), false);
+    stage = 'navigate Chromium to the loopback fixture';
     const timer = setTimeout(resolvePage, 10000);
     try {
       await run('workbench.action.browser.open', 'http://127.0.0.1:' + server.address().port + '/');
@@ -41,9 +48,11 @@ exports.run = async () => {
     assert.equal(await run('tamlwit.workbench.revealEditor', 'browser'), true);
     const tabCount = () => vscode.window.tabGroups.all.reduce((count, group) => count + group.tabs.length, 0);
     const before = tabCount();
+    stage = 'return to the Chromium tab';
     await run('tamlwit.browser');
     assert.equal(tabCount(), before, 'Browser reuses its existing tab');
     assert.equal((await run('tamlwit.workbench.projects')).page, 'browser');
+    stage = 'restore the sample editor from Browser';
     await run('tamlwit.code');
     const deadline = Date.now() + 5000;
     while (vscode.window.activeTextEditor?.document.uri.toString() !== uri.toString() && Date.now() < deadline) {
@@ -55,6 +64,7 @@ exports.run = async () => {
     await fs.writeFile(result + '.error', error.stack + '\n');
     throw error;
   } finally {
+    clearTimeout(failSafe);
     server.close();
   }
 };

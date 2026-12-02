@@ -20,7 +20,7 @@ node -e '
 ' "$registry/projects.json" "$temp/project"
 bash "$repo/scripts/run-code-oss.sh" "$checkout" --disable-telemetry --skip-welcome \
   --extensionDevelopmentPath="$repo/test/host" --extensionTestsPath="$repo/test/host/native-browser.cjs" \
-  --wait "$temp/project" > "$temp/desktop.log" 2>&1 || true
+  --wait "$temp/project" "$temp/project/example.ts" > "$temp/desktop.log" 2>&1 || true
 if [[ -f $TAMLWIT_NATIVE_TEST_OUTPUT.error ]]; then
   cat "$TAMLWIT_NATIVE_TEST_OUTPUT.error" >&2
   exit 1
