@@ -17,7 +17,17 @@ async function verify(target) {
           expression: `(() => {
             const strip = document.querySelector('.tamlwit-project-strip');
             const tools = document.querySelector('.tamlwit-project-tools');
+            const titlebar = document.querySelector('.part.titlebar');
+            const bounds = el => el && { width: el.clientWidth, height: el.clientHeight, display: getComputedStyle(el).display };
             return {
+              debug: {
+                titlebar: titlebar?.className,
+                titlebarBounds: bounds(titlebar),
+                center: bounds(strip?.parentElement),
+                stripHidden: strip?.hidden,
+                strip: bounds(strip),
+                tools: bounds(tools)
+              },
               visible: Boolean(strip?.getClientRects().length && tools?.getClientRects().length),
               project: strip?.querySelector('[aria-current="true"]')?.textContent,
               labels: [...(tools?.querySelectorAll('button:not([hidden])') ?? [])].map(button => button.textContent),
@@ -51,6 +61,7 @@ async function run() {
     }
     await delay(250);
   }
+  console.log('Rocky workbench layout:', JSON.stringify(actual));
   assert.equal(actual?.visible, true, 'Project strip and tool bar are visible');
   assert.equal(actual.project, 'Rocky fixture');
   assert.equal(actual.theme, true, 'The Tamlwit Dark theme is active');
