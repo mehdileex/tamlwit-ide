@@ -33,6 +33,7 @@ for (const { key, command, when } of require(repo + '/packaging/keybindings.json
 fs.writeFileSync(manifest, JSON.stringify(extension, null, 2) + '\n');
 NODE
 bash "$repo/scripts/fetch-t3.sh" "$target" "$resources/t3" "${@:3}"
+cp "$repo/packaging/T3-LICENSE.txt" "$resources/t3/LICENSE.txt"
 if [[ "$target" == macos-arm64 ]]; then
   icon=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$host/Contents/Info.plist")
   python3 "$repo/scripts/icon.py" "$resources/${icon%.icns}.icns"
