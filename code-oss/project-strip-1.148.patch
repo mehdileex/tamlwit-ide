@@ -227,7 +227,7 @@ index 00000000..6844b9d5
 +}
 diff --git a/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
 new file mode 100644
-index 00000000..c437b868
+index 00000000..4241a36d
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
 @@ -0,0 +1,128 @@
@@ -357,7 +357,7 @@ index 00000000..c437b868
 +}
 +
 +.tamlwit-agents-view > .browser-navbar {
-+	display: none;
++	display: none !important;
 +}
 diff --git a/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
 new file mode 100644
