@@ -1,0 +1,389 @@
+diff --git a/product.json b/product.json
+index dfa7a76a..53a0051f 100644
+--- a/product.json
++++ b/product.json
+@@ -1,9 +1,9 @@
+ {
+-	"nameShort": "Code - OSS",
+-	"nameLong": "Code - OSS",
+-	"applicationName": "code-oss",
+-	"dataFolderName": ".vscode-oss",
+-	"sharedDataFolderName": ".vscode-oss-shared",
++	"nameShort": "Tamlwit IDE",
++	"nameLong": "Tamlwit IDE",
++	"applicationName": "tamlwit-oss",
++	"dataFolderName": ".tamlwit-oss",
++	"sharedDataFolderName": ".tamlwit-oss-shared",
+ 	"win32MutexName": "vscodeoss",
+ 	"licenseName": "MIT",
+ 	"licenseUrl": "https://github.com/microsoft/vscode/blob/main/LICENSE.txt",
+@@ -25,7 +25,7 @@
+ 	"win32ShellNameShort": "C&ode - OSS",
+ 	"win32TunnelServiceMutex": "vscodeoss-tunnelservice",
+ 	"win32TunnelMutex": "vscodeoss-tunnel",
+-	"darwinBundleIdentifier": "com.visualstudio.code.oss",
++	"darwinBundleIdentifier": "ide.tamlwit.oss",
+ 	"darwinProfileUUID": "47827DD9-4734-49A0-AF80-7E19B11495CC",
+ 	"darwinProfilePayloadUUID": "CF808BE7-53F3-46C6-A7E2-7EDB98A5E959",
+ 	"linuxDesktopName": "com.visualstudio.CodeOSS",
+@@ -34,7 +34,7 @@
+ 	"reportIssueUrl": "https://github.com/microsoft/vscode/issues/new",
+ 	"nodejsArtifactFeed": "",
+ 	"electronArtifactFeed": "",
+-	"urlProtocol": "code-oss",
++	"urlProtocol": "tamlwit-oss",
+ 	"agentsTelemetryAppName": "agents",
+ 	"webviewContentExternalBaseUrlTemplate": "https://{{uuid}}.vscode-cdn.net/insider/ef65ac1ba57f57f2a3961bfe94aa20481caca4c6/out/vs/workbench/contrib/webview/browser/pre/",
+ 	"builtInExtensions": [
+diff --git a/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
+new file mode 100644
+index 00000000..079990e0
+--- /dev/null
++++ b/src/vs/workbench/browser/parts/titlebar/media/tamlwitProjectStrip.css
+@@ -0,0 +1,115 @@
++.monaco-workbench .part.titlebar.tamlwit-shell {
++	display: flex;
++	flex-direction: column;
++	background: #1c211f;
++	border-bottom: 1px solid #363e39;
++}
++
++.monaco-workbench .part.titlebar.tamlwit-shell > .titlebar-container {
++	flex: 0 0 36px;
++	height: 36px;
++	background: #171b19;
++}
++
++.monaco-workbench .part.titlebar.tamlwit-shell .titlebar-center:has(> .tamlwit-project-strip:not([hidden])) {
++	display: flex;
++	flex: 1 1 auto;
++	justify-content: flex-start;
++	min-width: 0;
++	max-width: none;
++}
++
++.monaco-workbench .tamlwit-project-strip:not([hidden]) {
++	display: flex;
++	min-width: 0;
++	height: 100%;
++	z-index: 1;
++	-webkit-app-region: no-drag;
++}
++
++.tamlwit-project-tabs,
++.tamlwit-project-tools {
++	display: flex;
++	align-items: center;
++	gap: 4px;
++	overflow-x: auto;
++	scrollbar-width: thin;
++}
++
++.tamlwit-project-tools {
++	box-sizing: border-box;
++	flex: 1 1 auto;
++	min-height: 0;
++	padding: 0 14px;
++	border-top: 1px solid #303833;
++	background: #202623;
++	color: #b7c2ba;
++	-webkit-app-region: no-drag;
++}
++
++.tamlwit-project-strip button,
++.tamlwit-project-tools button {
++	display: inline-flex;
++	align-items: center;
++	gap: 7px;
++	flex: 0 0 auto;
++	box-sizing: border-box;
++	height: 28px;
++	padding: 0 11px;
++	border: 0;
++	border-radius: 6px;
++	color: inherit;
++	background: transparent;
++	font: inherit;
++	font-size: 12px;
++	cursor: pointer;
++}
++
++.tamlwit-project-strip button {
++	display: inline-block;
++	max-width: 180px;
++	overflow: hidden;
++	text-overflow: ellipsis;
++	white-space: nowrap;
++}
++
++.tamlwit-project-strip button:hover,
++.tamlwit-project-tools button:hover {
++	background: #303a34;
++}
++
++.tamlwit-project-strip button[aria-current='true'] {
++	background: #2b342e;
++	color: #edf3ed;
++	border-bottom: 2px solid #a0cbb1;
++}
++
++.tamlwit-project-tools button[aria-pressed='true'] {
++	background: #375346;
++	color: #e1f5e7;
++	font-weight: 600;
++}
++
++.tamlwit-project-tools .tamlwit-page-action {
++	margin-inline-start: auto;
++}
++
++.tamlwit-project-strip button:focus-visible,
++.tamlwit-project-tools button:focus-visible {
++	outline: 1px solid var(--vscode-focusBorder);
++	outline-offset: -1px;
++}
++
++.monaco-workbench .part.titlebar.tamlwit-shell > .titlebar-container > .titlebar-left {
++	flex: 0 0 auto;
++	width: auto;
++}
++
++.monaco-workbench .part.titlebar.tamlwit-shell > .titlebar-container > .titlebar-right {
++	flex: 0 0 auto;
++	width: auto;
++}
++
++.monaco-workbench.mac .part.titlebar.tamlwit-shell > .titlebar-container {
++	padding-inline-start: 76px;
++}
+diff --git a/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
+new file mode 100644
+index 00000000..e9a8ed3d
+--- /dev/null
++++ b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
+@@ -0,0 +1,160 @@
++/*---------------------------------------------------------------------------------------------
++ *  Copyright (c) Tamlwit IDE contributors. All rights reserved.
++ *  Licensed under the MIT License. See LICENSE.txt in the project root for license information.
++ *--------------------------------------------------------------------------------------------*/
++
++import { $, addDisposableListener, append, EventType, reset } from '../../../../base/browser/dom.js';
++import { onUnexpectedError } from '../../../../base/common/errors.js';
++import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
++import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
++import { EditorsOrder } from '../../../common/editor.js';
++import { IEditorService } from '../../../services/editor/common/editorService.js';
++import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
++import './media/tamlwitProjectStrip.css';
++
++interface ProjectState {
++	readonly active?: string;
++	readonly page?: string;
++	readonly projects: readonly { id: string; name: string; group: string }[];
++}
++
++const refreshCommand = 'tamlwit.workbench.refresh';
++CommandsRegistry.registerCommand(refreshCommand, () => undefined);
++CommandsRegistry.registerCommand('tamlwit.workbench.revealBrowser', async accessor => {
++	const editors = accessor.get(IEditorService);
++	const existing = editors.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)
++		.find(({ editor }) => editor.resource?.scheme === 'vscode-browser');
++	if (!existing) {
++		return false;
++	}
++	return Boolean(await editors.openEditor(existing.editor, { preserveFocus: false }, existing.groupId));
++});
++CommandsRegistry.registerCommand('tamlwit.workbench.layout', (accessor, page: string) => {
++	const layout = accessor.get(IWorkbenchLayoutService);
++	if (page !== 'dock' && layout.isPanelMaximized()) {
++		layout.toggleMaximizedPanel();
++	}
++	layout.setPartHidden(page !== 'code', Parts.ACTIVITYBAR_PART);
++	layout.setPartHidden(page !== 'code' && page !== 'git', Parts.SIDEBAR_PART);
++	layout.setPartHidden(true, Parts.AUXILIARYBAR_PART);
++	layout.setPartHidden(page !== 'dock', Parts.PANEL_PART);
++	if (page === 'dock' && !layout.isPanelMaximized()) {
++		layout.toggleMaximizedPanel();
++	}
++});
++
++const tools = [
++	['Code', 'code', 'code'],
++	['Agents', 'ai', 'comment-discussion'],
++	['Dock', 'dock', 'terminal'],
++	['Git', 'git', 'source-control'],
++	['Browser', 'browser', 'globe'],
++] as const;
++
++export class TamlwitProjectStrip extends Disposable {
++	private readonly element: HTMLElement;
++	private readonly projects: HTMLElement;
++	private readonly actions: HTMLElement;
++	private readonly buttons = this._register(new DisposableStore());
++	private revision = 0;
++	private previous: ProjectState | undefined;
++
++	constructor(
++		parent: HTMLElement,
++		private readonly fallback: HTMLElement,
++		shell: HTMLElement,
++		@ICommandService private readonly commands: ICommandService,
++	) {
++		super();
++		this.element = append(parent, $('nav.tamlwit-project-strip'));
++		this.element.hidden = true;
++		this.element.setAttribute('aria-label', 'Tamlwit workspace');
++		this.projects = append(this.element, $('div.tamlwit-project-tabs'));
++		this.projects.setAttribute('role', 'group');
++		this.projects.setAttribute('aria-label', 'Projects');
++		this.actions = append(shell, $('nav.tamlwit-project-tools'));
++		this.actions.setAttribute('role', 'group');
++		this.actions.setAttribute('aria-label', 'Project tools');
++
++		this._register(commands.onDidExecuteCommand(({ commandId }) => {
++			if (commandId === refreshCommand) {
++				void this.refresh();
++			}
++		}));
++		void this.refresh();
++	}
++
++	private async refresh(): Promise<void> {
++		const revision = ++this.revision;
++		let state: ProjectState | undefined;
++		try {
++			state = await this.commands.executeCommand<ProjectState>('tamlwit.workbench.projects');
++		} catch {
++			// The extension is optional in a development checkout.
++			return;
++		}
++		if (revision !== this.revision || !state || JSON.stringify(state) === JSON.stringify(this.previous)) {
++			return;
++		}
++
++		const focused = this.element.ownerDocument.activeElement as HTMLElement | null;
++		const focusKey = this.element.contains(focused) || this.actions.contains(focused) ? focused?.dataset.key : undefined;
++		const scrollLeft = this.projects.scrollLeft;
++		this.previous = state;
++		this.buttons.clear();
++		reset(this.projects);
++		reset(this.actions);
++
++		for (const project of state.projects) {
++			const button = this.createButton(this.projects, project.name, 'project:' + project.id, 'tamlwit.workbench.open', project.id);
++			button.title = project.group ? project.group + ' / ' + project.name : project.name;
++			if (project.id === state.active) {
++				button.setAttribute('aria-current', 'true');
++			}
++		}
++		this.createButton(this.projects, '+', 'add', 'tamlwit.add').setAttribute('aria-label', 'Add project');
++		if (state.active) {
++			for (const [label, command, icon] of tools) {
++				const button = this.createButton(this.actions, label, command, 'tamlwit.' + command);
++				const glyph = $('span.codicon.codicon-' + icon);
++				glyph.setAttribute('aria-hidden', 'true');
++				button.prepend(glyph);
++				button.setAttribute('aria-pressed', String(command === (state.page ?? 'code')));
++			}
++			if (state.page === 'dock') {
++				this.createButton(this.actions, 'Run saved task', 'dock-task', 'tamlwit.task').classList.add('tamlwit-page-action');
++			}
++		}
++		this.fallback.hidden = true;
++		this.element.hidden = false;
++		this.projects.scrollLeft = scrollLeft;
++		if (!focusKey) {
++			this.projects.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
++		}
++		for (const button of [...this.element.querySelectorAll('button'), ...this.actions.querySelectorAll('button')]) {
++			if (focusKey && button.dataset.key === focusKey) {
++				button.focus({ preventScroll: true });
++				break;
++			}
++		}
++	}
++
++	private createButton(parent: HTMLElement, label: string, key: string, command: string, ...args: string[]): HTMLButtonElement {
++		const button = append(parent, $<HTMLButtonElement>('button'));
++		button.type = 'button';
++		button.textContent = label;
++		button.dataset.key = key;
++		this.buttons.add(addDisposableListener(button, EventType.CLICK, () => {
++			void this.commands.executeCommand(command, ...args).catch(onUnexpectedError);
++		}));
++		return button;
++	}
++
++	override dispose(): void {
++		this.revision++;
++		this.element.remove();
++		this.actions.remove();
++		this.fallback.hidden = false;
++		super.dispose();
++	}
++}
+diff --git a/src/vs/workbench/browser/parts/titlebar/titlebarPart.ts b/src/vs/workbench/browser/parts/titlebar/titlebarPart.ts
+index bfc24071..d5843af8 100644
+--- a/src/vs/workbench/browser/parts/titlebar/titlebarPart.ts
++++ b/src/vs/workbench/browser/parts/titlebar/titlebarPart.ts
+@@ -54,6 +54,7 @@ import { createInstantHoverDelegate } from '../../../../base/browser/ui/hover/ho
+ import { IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
+ import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
+ import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
++import { TamlwitProjectStrip } from './tamlwitProjectStrip.js';
+ import { safeIntl } from '../../../../base/common/date.js';
+ import { IsCompactTitleBarContext, TitleBarVisibleContext } from '../../../common/contextkeys.js';
+ import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
+@@ -238,6 +239,9 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
+ 			value = Math.max(value, getWCOTitlebarAreaRect(getWindow(this.element))?.height ?? 0);
+ 		}
+ 
++		if (this.hasTamlwitShell) {
++			value = 78;
++		}
+ 		return value / (this.preventZoom ? getZoomFactor(getWindow(this.element)) : 1);
+ 	}
+ 
+@@ -298,6 +302,9 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
+ 	private activeWindowId: number | undefined;
+ 
+ 	private readonly isAuxiliary: boolean;
++	protected get hasTamlwitShell(): boolean {
++		return !this.isAuxiliary && isNative && hasCustomTitlebar(this.configurationService, this.titleBarStyle);
++	}
+ 	private isCompact = false;
+ 
+ 	private readonly isCompactContextKey: IContextKey<boolean>;
+@@ -534,6 +541,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
+ 		// Title
+ 		this.title = append(this.centerContent, $('div.window-title'));
+ 		this.createTitle();
++		if (this.hasTamlwitShell) {
++			parent.classList.add('tamlwit-shell');
++			this._register(this.instantiationService.createInstance(TamlwitProjectStrip, this.centerContent, this.title, parent));
++		}
+ 
+ 		// Center-Adjacent Toolbar
+ 		if (hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
+diff --git a/src/vs/workbench/electron-browser/parts/titlebar/titlebarPart.ts b/src/vs/workbench/electron-browser/parts/titlebar/titlebarPart.ts
+index 9fd23700..d897cfc2 100644
+--- a/src/vs/workbench/electron-browser/parts/titlebar/titlebarPart.ts
++++ b/src/vs/workbench/electron-browser/parts/titlebar/titlebarPart.ts
+@@ -35,7 +35,7 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
+ 	//#region IView
+ 
+ 	override get minimumHeight(): number {
+-		if (!isMacintosh) {
++		if (!isMacintosh || this.hasTamlwitShell) {
+ 			return super.minimumHeight;
+ 		}
+ 
+@@ -274,7 +274,7 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
+ 		super.layout(width, height);
+ 
+ 		if (useWindowControlsOverlay(this.configurationService)) {
+-			const newHeight = Math.round(height * getZoomFactor(getWindow(this.element)));
++			const newHeight = Math.round((this.hasTamlwitShell ? 36 : height) * getZoomFactor(getWindow(this.element)));
+ 			if (newHeight !== this.cachedWindowControlHeight) {
+ 				this.cachedWindowControlHeight = newHeight;
+ 				this.nativeHostService.updateWindowControls({

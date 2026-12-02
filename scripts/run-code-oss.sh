@@ -4,13 +4,11 @@ set -euo pipefail
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 checkout=$(cd -- "${1:?Usage: run-code-oss.sh CHECKOUT [WORKSPACE ...]}" && pwd)
 shift
-pinned=994fd12f8d3a5aa16f17d42c041e5809167e845a
-if [[ $(git -C "$checkout" rev-parse HEAD) != "$pinned" ]]; then
-  printf '%s\n' 'Expected the Code OSS 1.107.1 source checkout pinned in docs/code-oss.md.' >&2
-  exit 1
-fi
-
-patch="$repo/code-oss/project-strip.patch"
+case "$(git -C "$checkout" rev-parse HEAD)" in
+  994fd12f8d3a5aa16f17d42c041e5809167e845a) patch="$repo/code-oss/project-strip.patch" ;;
+  661626d0e72f97806550790a98fb87116c9db825) patch="$repo/code-oss/project-strip-1.148.patch" ;;
+  *) printf '%s\n' 'Expected a Code OSS checkout pinned in docs/code-oss.md.' >&2; exit 1 ;;
+esac
 if ! git -C "$checkout" apply --reverse --check "$patch" 2>/dev/null; then
   git -C "$checkout" apply --check "$patch"
   git -C "$checkout" apply "$patch"
@@ -36,6 +34,7 @@ for file in settings.json keybindings.json; do
         const settings = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
         settings["tamlwit.openInNewWindow"] = true;
         settings["workbench.colorTheme"] = "Tamlwit Dark";
+        settings["workbench.browser.dataStorage"] = "workspace";
         settings["t3-vscode.ours.layout.openThreadsIn"] = "editor";
         settings["window.restoreWindows"] = "one";
         fs.writeFileSync(process.argv[2], JSON.stringify(settings, null, 2) + "\n", { flag: "wx" });

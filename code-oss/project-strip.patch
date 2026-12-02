@@ -155,10 +155,10 @@ index 0000000..079990e
 +}
 diff --git a/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
 new file mode 100644
-index 0000000..f7838e8
+index 0000000..e9a8ed3
 --- /dev/null
 +++ b/src/vs/workbench/browser/parts/titlebar/tamlwitProjectStrip.ts
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,160 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Tamlwit IDE contributors. All rights reserved.
 + *  Licensed under the MIT License. See LICENSE.txt in the project root for license information.
@@ -168,6 +168,8 @@ index 0000000..f7838e8
 +import { onUnexpectedError } from '../../../../base/common/errors.js';
 +import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 +import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
++import { EditorsOrder } from '../../../common/editor.js';
++import { IEditorService } from '../../../services/editor/common/editorService.js';
 +import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
 +import './media/tamlwitProjectStrip.css';
 +
@@ -179,6 +181,15 @@ index 0000000..f7838e8
 +
 +const refreshCommand = 'tamlwit.workbench.refresh';
 +CommandsRegistry.registerCommand(refreshCommand, () => undefined);
++CommandsRegistry.registerCommand('tamlwit.workbench.revealBrowser', async accessor => {
++	const editors = accessor.get(IEditorService);
++	const existing = editors.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)
++		.find(({ editor }) => editor.resource?.scheme === 'vscode-browser');
++	if (!existing) {
++		return false;
++	}
++	return Boolean(await editors.openEditor(existing.editor, { preserveFocus: false }, existing.groupId));
++});
 +CommandsRegistry.registerCommand('tamlwit.workbench.layout', (accessor, page: string) => {
 +	const layout = accessor.get(IWorkbenchLayoutService);
 +	if (page !== 'dock' && layout.isPanelMaximized()) {

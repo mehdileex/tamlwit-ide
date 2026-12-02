@@ -11,7 +11,9 @@ function activate(context) {
   const events = new vscode.EventEmitter();
   const workbenchRefresh = 'tamlwit.workbench.refresh';
   let toolPage = 'code';
-  const hasProjectStrip = vscode.commands.getCommands().then(commands => commands.includes(workbenchRefresh));
+  const lastPageKey = 'lastProjectPage';
+  const initialCommands = vscode.commands.getCommands();
+  const hasProjectStrip = initialCommands.then(commands => commands.includes(workbenchRefresh));
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
   status.command = 'tamlwit.switch';
   status.text = '$(project) Projects';
@@ -232,6 +234,8 @@ function activate(context) {
     toolPage = page;
     if (!await hasProjectStrip) return false;
     await run('tamlwit.workbench.layout', page);
+    const project = await activeProject(await store.read());
+    if (project) await context.workspaceState.update(lastPageKey + ':' + project.id, page);
     await run(workbenchRefresh);
     return true;
   }
@@ -306,9 +310,10 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     const project = await current();
     if (!project) return;
     const browserCommand = 'workbench.action.browser.open';
-    if ((await vscode.commands.getCommands()).includes(browserCommand)) {
+    if ((await initialCommands).includes(browserCommand)) {
       await enterToolPage('browser');
-      await run(browserCommand, 'https://www.google.com/');
+      const reused = await hasProjectStrip && await run('tamlwit.workbench.revealBrowser');
+      if (!reused) await run(browserCommand, 'https://www.google.com/');
       return;
     }
     if (await hasProjectStrip) {
@@ -378,7 +383,19 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     await run('workbench.action.terminal.focus');
     await selectPage('dock');
   });
-  void report(refresh);
+  void report(async () => {
+    await refresh();
+    if (!await hasProjectStrip || toolPage !== 'code') return;
+    const project = await activeProject(await store.read());
+    if (!project || toolPage !== 'code') return;
+    // Restore existing content without starting a task or creating a browser tab.
+    const page = context.workspaceState.get(lastPageKey + ':' + project.id);
+    if (page === 'git') {
+      await run('tamlwit.git');
+    } else if (page === 'browser' && (await initialCommands).includes('tamlwit.workbench.revealBrowser')) {
+      if (await run('tamlwit.workbench.revealBrowser') && toolPage === 'code') await enterToolPage('browser');
+    }
+  });
 }
 
 module.exports = { activate };
