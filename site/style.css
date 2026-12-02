@@ -1,0 +1,60 @@
+:root {
+  color-scheme: dark;
+  background: #101513;
+  color: #eff4ec;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  scroll-behavior: smooth;
+  --line: #36453c;
+  --muted: #b7c5b9;
+  --green: #b2e7b7;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; line-height: 1.55; }
+a { color: inherit; }
+a:focus-visible { outline: 2px solid #e6c789; outline-offset: 5px; }
+.wrapper { max-width: 1280px; width: calc(100% - clamp(32px, 9vw, 140px)); margin-inline: auto; }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 23px; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; white-space: nowrap; }
+nav { display: flex; gap: clamp(12px, 4vw, 32px); }
+nav a, footer a { color: var(--muted); text-decoration: none; font-size: .9rem; }
+nav a:hover, footer a:hover { text-decoration: underline; }
+.hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: clamp(30px, 6vw, 90px); padding-block: clamp(55px, 10vw, 124px); }
+.eyebrow { font-family: ui-monospace, monospace; font-size: .9rem; font-weight: 650; color: var(--green); margin: 0 0 18px; }
+h1, h2 { letter-spacing: -.045em; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.7rem, 5.2vw, 5rem); }
+h1 span { color: var(--green); }
+h2 { font-size: clamp(1.8rem, 3.4vw, 3rem); }
+.intro, dd, .download p { color: var(--muted); }
+.intro { max-width: 36ch; margin: 24px 0 30px; font-size: 1.13rem; }
+.button { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; background: var(--green); color: #12251a; padding: 10px 19px; border-radius: 7px; font-weight: 750; width: fit-content; }
+.button:hover { background: #d4f3d7; }
+.availability { color: var(--muted); margin-bottom: 0; font-size: .9rem; }
+.preview { min-width: 0; margin: 0; }
+.workspace { overflow: hidden; border: 1px solid #506451; border-radius: 14px; background: #131a16; font-size: .875rem; }
+.window-bar { padding: 11px 15px; text-align: center; border-bottom: 1px solid var(--line); color: var(--muted); position: relative; }
+.window-bar span { position: absolute; left: 15px; color: #879c85; letter-spacing: .11em; font-size: .75rem; }
+.projects, .tools, .status { display: flex; flex-wrap: wrap; gap: 8px 15px; padding: 10px 15px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.projects { background: #1a231c; }
+.projects strong, .tools strong { color: var(--green); }
+.editor { display: grid; grid-template-columns: 29% minmax(0, 1fr); }
+.files { border-right: 1px solid var(--line); padding: 14px 9px; color: var(--muted); display: grid; align-content: start; gap: 8px; overflow-wrap: anywhere; }
+.files strong { font-size: .75rem; }
+.active-file { color: var(--green); }
+.filename { border-bottom: 1px solid var(--line); padding: 9px 15px; }
+pre { margin: 0; padding: 19px 15px; overflow: auto; color: #e2ebe1; font: .875rem/1.65 ui-monospace, monospace; }
+code i { color: #a2b5a1; }
+code span { color: #d5b7f0; }
+code b { color: #e6c789; font-weight: normal; }
+.status { justify-content: space-between; border: 0; border-top: 1px solid var(--line); background: #1a231c; font-size: .8rem; }
+figcaption { color: var(--muted); font-size: .8rem; padding-top: 9px; }
+.workflow, .download { border-top: 1px solid var(--line); padding-block: clamp(40px, 6vw, 76px); }
+dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px; margin: 26px 0 0; }
+dl div { border-left: 2px solid #678a6a; padding-left: 17px; }
+dt { font-weight: 700; }
+dd { margin: 6px 0 0; }
+.download { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.download p { margin-bottom: 0; }
+footer { border-top: 1px solid var(--line); padding-block: 22px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .preview { max-width: 640px; } }
+@media (max-width: 550px) { dl { grid-template-columns: 1fr; } .download { align-items: flex-start; flex-direction: column; } .tools { gap: 4px 11px; } }
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }

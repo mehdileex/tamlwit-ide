@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tamlwit IDE brings your editor, Codex conversations, browser and terminals together around each project.">
+  <meta name="theme-color" content="#101513">
+  <title>Tamlwit IDE — A project-first desktop IDE</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header wrapper">
+    <a class="brand" href="./" aria-label="Tamlwit IDE home"><img src="./icon.svg" width="35" height="35" alt=""> Tamlwit IDE</a>
+    <nav aria-label="Main navigation"><a href="#workflow">Workflow</a> <a href="#download">Download</a></nav>
+  </header>
+  <main class="wrapper">
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Project-first desktop IDE</p>
+        <h1 id="headline">Pick a project.<br><span>Get back to work.</span></h1>
+        <p class="intro">Your editor, Codex conversations, browser, and terminals stay close to the project you’re working on.</p>
+        <a class="button" href="https://github.com/mehdileex/tamlwit-ide">Download on GitHub</a>
+        <p class="availability">Apple Silicon Mac · Rocky Linux x86_64</p>
+      </div>
+      <figure class="preview">
+        <div class="workspace" aria-label="Illustration of the Tamlwit editor with a project switcher and separate tool views">
+          <div class="window-bar"><span>● ● ●</span> Tamlwit IDE</div>
+          <div class="projects"><strong>Northstar</strong><span>Atlas</span><span>Echo</span></div>
+          <div class="tools"><strong>Code</strong><span>Agents</span><span>Terminal</span><span>Dock</span><span>Browser</span></div>
+          <div class="editor">
+            <div class="files"><strong>EXPLORER</strong><span>⌄ northstar</span><span>⌄ src</span><span class="active-file">index.ts</span><span>README.md</span></div>
+            <div class="code"><div class="filename">index.ts</div><pre><code><i>// Northstar workspace</i>
+<span>export const</span> project = {
+  name: <b>'Northstar'</b>,
+  tools: [
+    <b>'Code'</b>,
+    <b>'Agents'</b>,
+    <b>'Terminal'</b>,
+  ],
+};</code></pre></div>
+          </div>
+          <div class="status"><span>Northstar</span><span>TypeScript</span></div>
+        </div>
+        <figcaption>Illustration of the project workspace</figcaption>
+      </figure>
+    </section>
+    <section id="workflow" class="workflow" aria-labelledby="workflow-heading">
+      <h2 id="workflow-heading">A workspace for each project</h2>
+      <dl>
+        <div><dt>Code and Browser</dt><dd>Use the native Code OSS editor and keep project pages in a separate browser view.</dd></div>
+        <div><dt>Agents</dt><dd>Open conversations in the IDE. Tamlwit starts bundled T3 Code on demand and uses your Codex CLI sign-in.</dd></div>
+        <div><dt>Terminal and Dock</dt><dd>Keep shells and saved tasks with the project. Open a shell in a running Docker Compose container from Terminal.</dd></div>
+      </dl>
+    </section>
+    <section id="download" class="download" aria-labelledby="download-heading">
+      <div><h2 id="download-heading">Get Tamlwit IDE</h2><p>Builds and setup instructions are in the private repository. GitHub access is required.</p></div>
+      <a class="button" href="https://github.com/mehdileex/tamlwit-ide">Download on GitHub</a>
+    </section>
+  </main>
+  <footer class="wrapper"><a href="https://github.com/mehdileex/tamlwit-ide">Tamlwit IDE on GitHub</a></footer>
+</body>
+</html>

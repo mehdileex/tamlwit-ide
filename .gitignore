@@ -23,3 +23,7 @@
 **/.env*
 **/node_modules/
 **/__pycache__/
+!site/
+!site/index.html
+!site/style.css
+!site/icon.svg

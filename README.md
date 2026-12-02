@@ -4,6 +4,8 @@ Tamlwit IDE is a project-first desktop launcher for the official Visual Studio C
 
 For the standalone macOS build with bundled Agents, see [Code OSS assembly](docs/code-oss.md#assemble-the-standalone-mac-app). The installer below covers the extension-based edition.
 
+The [project landing page](site/index.html) links to the private GitHub repository for builds and setup instructions.
+
 ## Install or update
 
 Requirements are an Apple Silicon Mac or an x86_64 Rocky Linux 9 workstation with the graphical libraries required by VS Code, plus the official VS Code CLI (1.100 or newer). The application package contains the project extension, settings, shortcuts and launcher. Microsoft distributes its host archive separately. [VS Code system requirements](https://code.visualstudio.com/docs/supporting/requirements) · [Official downloads](https://code.visualstudio.com/download)
