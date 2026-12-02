@@ -4,7 +4,7 @@ Tamlwit IDE is a project-first desktop launcher for the official Visual Studio C
 
 For the standalone macOS build with bundled Agents, see [Code OSS assembly](docs/code-oss.md#assemble-the-standalone-mac-app). The installer below covers the extension-based edition.
 
-The [Tamlwit IDE landing page](https://tamlwit-ide.tamlwit.workers.dev/) links to the public GitHub repository for builds and setup instructions. Landing page source is in [site/](site/). To deploy the static assets with an authenticated Cloudflare CLI, run `npx wrangler@4.170.0 deploy`.
+The [Tamlwit IDE landing page](https://ide.tamlwit.workers.dev/) links to the public GitHub repository for builds and setup instructions. Landing page source is in [site/](site/). To deploy the static assets with an authenticated Cloudflare CLI, run `npx wrangler@4.170.0 deploy`.
 
 ## Install or update
 
