@@ -3,7 +3,7 @@
   "displayName": "Tamlwit IDE",
   "description": "Native project switching for an isolated VS Code profile.",
   "publisher": "tamlwit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.100.0"
