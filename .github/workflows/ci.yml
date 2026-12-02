@@ -87,9 +87,67 @@ jobs:
           (cd native-dist && sha256sum tamlwit-native-linux-x86_64.tar.gz > tamlwit-native-linux-x86_64.tar.gz.sha256)
       - name: Smoke test under Rocky Linux 9 as a regular user
         run: bash test/rocky-native-smoke.sh "$RUNNER_TEMP/tamlwit-ide"
+      - name: Verify live Compose discovery and shell selection
+        run: |
+          fixture=$(mktemp -d)
+          docker run -d --name tamlwit-shell-fixture \
+            --label "com.docker.compose.project.working_dir=$fixture" \
+            --label com.docker.compose.service=fixture alpine:3.22 sleep 60
+          trap 'docker rm -f tamlwit-shell-fixture >/dev/null' EXIT
+          node - "$fixture" <<'NODE'
+          const assert = require('node:assert/strict');
+          const { executable, containers, shell } = require('./extension/docker');
+          async function test() {
+            const root = process.argv[2];
+            const cli = await executable();
+            const entries = await containers(cli, root);
+            assert.deepEqual(entries.map(({name, service}) => [name, service]), [['tamlwit-shell-fixture', 'fixture']]);
+            assert.equal(await shell(cli, entries[0].id, root), 'sh');
+            assert.deepEqual(await containers(cli, process.cwd()), []);
+          }
+          test().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: native-linux-x86_64
+          path: native-dist/
+          if-no-files-found: error
+
+  native-mac:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+      - name: Build the pinned standalone Mac host
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          test "$(uname -m)" = arm64
+          npm install --global corepack
+          corepack enable
+          git clone --depth 1 --branch 1.148.0 https://github.com/microsoft/vscode.git "$RUNNER_TEMP/code-oss"
+          test "$(git -C "$RUNNER_TEMP/code-oss" rev-parse HEAD)" = 661626d0e72f97806550790a98fb87116c9db825
+          git -C "$RUNNER_TEMP/code-oss" apply "$PWD/code-oss/project-strip-1.148.patch"
+          cd "$RUNNER_TEMP/code-oss"
+          corepack pnpm install --frozen-lockfile
+          corepack pnpm run gulp vscode-darwin-arm64-min
+      - name: Assemble and verify the ARM64 app
+        run: |
+          app="$RUNNER_TEMP/VSCode-darwin-arm64/Tamlwit IDE.app"
+          bash scripts/assemble-native.sh macos-arm64 "$app"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/Resources/t3/t3" --version
+          mkdir -p native-dist
+          ditto -c -k --keepParent "$app" native-dist/tamlwit-native-macos-arm64.zip
+          (cd native-dist && shasum -a 256 tamlwit-native-macos-arm64.zip > tamlwit-native-macos-arm64.zip.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-macos-arm64
           path: native-dist/
           if-no-files-found: error
 
