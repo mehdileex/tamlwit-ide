@@ -234,6 +234,9 @@ function activate(context) {
     toolPage = page;
     if (!await hasProjectStrip) return false;
     await run('tamlwit.workbench.layout', page);
+    if (page !== 'dock' && (await initialCommands).includes('tamlwit.workbench.focusToolTabs')) {
+      await run('tamlwit.workbench.focusToolTabs', page === 'git' ? 'code' : page);
+    }
     const project = await activeProject(await store.read());
     if (project) await context.workspaceState.update(lastPageKey + ':' + project.id, page);
     await run(workbenchRefresh);
@@ -278,6 +281,8 @@ function activate(context) {
   register('ai', async () => {
     await enterToolPage('ai');
     if (vscode.extensions.getExtension('hungtienhuang.t3-vscode')) {
+      if ((await initialCommands).includes('tamlwit.workbench.revealEditor')
+          && await run('tamlwit.workbench.revealEditor', 'ai')) return;
       // Open the client's session picker. The preview defaults to opening sessions in editors.
       await run('t3-vscode.showThreads');
       return;
