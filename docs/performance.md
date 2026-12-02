@@ -34,3 +34,15 @@ An exploratory Apple Silicon smoke run used VS Code 1.148.0 and a disposable pro
 | Tamlwit | GPU disabled | No completed sample | No completed sample |
 
 These are single observations from macOS with variable startup conditions. The repeated series was halted after a macOS startup prompt was reported. They cannot rank rendering modes or estimate Tamlwit's overhead. The profile therefore keeps the host's rendering default. Sub-200 ms warm switching, idle CPU/RAM overhead, reindexing, ten-repository responsiveness and smooth browser and T3 conversation rendering remain unverified on the target Rocky 9.8 VDI. That comparison requires the actual desktop session and an approved T3 backend.
+
+## Final-phase navigation samples
+
+The tests used ten disposable, independent Git repositories and local desktop automation on macOS. Cold timings start with a project-strip click and end when the target workbench marks that project current. Warm timings start with the click and end when the existing target workbench has focus. These are UI observations, with automation overhead, rather than editor internal timings.
+
+| Build and workload | Samples | Median | Range |
+| --- | ---: | ---: | ---: |
+| Signed Mac package, cold opens | 9 | 1,703 ms | 215–2,957 ms |
+| Development build with direct native focus, 2 loaded projects | 12 | 41 ms | 30–173 ms |
+| Development build with direct native focus, 10 loaded projects | 20 | 481 ms | 110–1,214 ms |
+
+The ten-project run keeps one native workbench per loaded project. One process-tree snapshot reported 2,522 MiB of summed resident memory with 11 renderers and 27.8% aggregate CPU. This is an instantaneous process sample during the test, and shared pages can be counted repeatedly. It cannot establish idle CPU, memory leaks, background language-server cost, or Rocky VDI performance. The ten-project test missed the 200 ms warm target.

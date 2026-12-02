@@ -80,10 +80,10 @@ index 4152fb65..96183b7b 100644
  			// Prefer to use the args and env from the target window
 diff --git a/src/vs/code/electron-main/tamlwitAgents.ts b/src/vs/code/electron-main/tamlwitAgents.ts
 new file mode 100644
-index 00000000..6844b9d5
+index 00000000..842c13c9
 --- /dev/null
 +++ b/src/vs/code/electron-main/tamlwitAgents.ts
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,142 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Tamlwit IDE contributors. All rights reserved.
 + *  Licensed under the MIT License. See LICENSE.txt in the project root for license information.
@@ -136,7 +136,8 @@ index 00000000..6844b9d5
 +		let project = this.projects.get(root);
 +		if (!project) {
 +			project = this.run(['project', 'add', '--title', basename(root), '--', root]).then(() => undefined, error => {
-+				if (!String(error.stderr).includes('ProjectAlreadyExistsError')) {
++				if (!String(error.stdout).includes('ProjectAlreadyExistsError')
++					&& !String(error.stderr).includes('ProjectAlreadyExistsError')) {
 +					this.projects.delete(root);
 +					throw new Error('T3 Code could not add this workspace.');
 +				}
