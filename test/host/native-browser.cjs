@@ -55,6 +55,10 @@ exports.run = async () => {
     const browserGroup = vscode.window.tabGroups.activeTabGroup;
     stage = 'switch between the Agents and Browser tab strips';
     await run('tamlwit.ai');
+    const agentsDeadline = Date.now() + 5000;
+    while (!vscode.window.tabGroups.activeTabGroup.tabs.some(tab => tab.label === 'Agents') && Date.now() < agentsDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
     const agentsGroup = vscode.window.tabGroups.activeTabGroup;
     assert.notEqual(agentsGroup.viewColumn, browserGroup.viewColumn);
     assert.deepEqual(agentsGroup.tabs.map(tab => tab.label), ['Agents']);
