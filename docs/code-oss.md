@@ -37,3 +37,13 @@ open '/path/to/VSCode-darwin-arm64/Tamlwit IDE.app'
 ```
 
 Pass the pinned T3 archive as the third argument to assemble offline. The local Mac app is ad-hoc signed. Public download distribution needs Developer ID signing and notarization.
+
+## Terminal and Docker
+
+Open **Terminal** for the project's native terminal sessions or **Dock** for its terminal and saved task actions. **Terminal → Docker** lists running Compose containers whose `com.docker.compose.project.working_dir` resolves to the active trusted workspace. It uses the current Docker CLI context and starts a separate native terminal for each selection. It probes for Bash and falls back to `sh`. Docker discovery runs only when requested.
+
+Warm project windows keep their live terminals. Code OSS owns terminal history and process revival after restart. A fully stopped Docker container or shell process has to be reopened.
+
+## Linux native build
+
+The manual **Build, test and release** workflow also builds a portable x86_64 Code OSS archive, assembles T3, and attempts a software-rendering startup smoke on a Rocky Linux 9 container. The container installs its desktop libraries during image creation. The app test itself runs without network access as an unprivileged user. It uses a container-only sandbox override. Desktop operation uses the host's default Chromium sandbox.

@@ -291,7 +291,10 @@ function activate(context) {
       return;
     }
     const client = await docker.executable();
-    const running = await docker.containers(client, root);
+    const running = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Window, title: 'Finding project containers' },
+      () => docker.containers(client, root)
+    );
     if (!running.length) {
       void vscode.window.showInformationMessage('No running Compose containers match this workspace.');
       return;

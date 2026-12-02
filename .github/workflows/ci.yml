@@ -61,13 +61,16 @@ jobs:
       - name: Install native build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev pkg-config
+          sudo apt-get install -y build-essential gcc-11 g++-11 libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev pkg-config
           npm install --global corepack
           corepack enable
       - name: Build the pinned standalone host
         env:
           GITHUB_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --max-old-space-size=6144
+          CC: gcc-11
+          CXX: g++-11
+          LDFLAGS: -static-libstdc++
         run: |
           git clone --depth 1 --branch 1.148.0 https://github.com/microsoft/vscode.git "$RUNNER_TEMP/code-oss"
           test "$(git -C "$RUNNER_TEMP/code-oss" rev-parse HEAD)" = 661626d0e72f97806550790a98fb87116c9db825

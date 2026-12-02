@@ -1,7 +1,7 @@
 'use strict';
 
 const { execFile } = require('node:child_process');
-const { isAbsolute, join } = require('node:path');
+const { delimiter, isAbsolute, join } = require('node:path');
 const { realpath, access } = require('node:fs/promises');
 const { constants } = require('node:fs');
 const { promisify } = require('node:util');
@@ -9,7 +9,7 @@ const { promisify } = require('node:util');
 const execute = promisify(execFile);
 
 async function executable() {
-  for (const folder of (process.env.PATH || '').split(require('node:path').delimiter).filter(isAbsolute)) {
+  for (const folder of (process.env.PATH || '').split(delimiter).filter(isAbsolute)) {
     const candidate = join(folder, 'docker');
     try {
       await access(candidate, constants.X_OK);
@@ -26,7 +26,7 @@ async function containers(docker, root) {
   try {
     ({ stdout } = await execute(docker, [
       'ps', '--filter', 'label=com.docker.compose.project.working_dir', '--format', '{{json .}}'
-    ], { cwd: root, timeout: 4000, maxBuffer: 1024 * 1024 }));
+    ], { cwd: root, timeout: 15000, maxBuffer: 1024 * 1024 }));
   } catch {
     throw new Error('Docker is unavailable. Check that the daemon is running and your Docker context is accessible.');
   }

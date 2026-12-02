@@ -22,4 +22,7 @@ docker run --rm --platform linux/amd64 --network none --user 1000:1000 \
     cat /tmp/start.log
     test "$result" -eq 124
     test -d /tmp/profile/logs
+    if grep -Eq "GLIBC(XX)?_[0-9.]+.*not found|error while loading shared libraries|Cannot find module.*[.]node" /tmp/start.log; then
+      exit 1
+    fi
   '
