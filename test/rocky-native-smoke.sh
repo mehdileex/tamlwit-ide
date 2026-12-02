@@ -14,7 +14,7 @@ docker run --rm --platform linux/amd64 --network none --user 1000:1000 \
     /app/bin/tamlwit-oss --version
     registry=/tmp/profile/User/globalStorage/tamlwit.tamlwit
     mkdir -p "$registry" /tmp/fixture
-    printf "%s\n" "[{"id":"rocky-fixture","name":"Rocky fixture","root":"/tmp/fixture","group":"","pinned":false,"urls":[],"tasks":[]}]" > "$registry/projects.json"
+    /probe-node -e "console.log(JSON.stringify([{id:\"rocky-fixture\",name:\"Rocky fixture\",root:\"/tmp/fixture\",group:\"\",pinned:false,urls:[],tasks:[]}]))" > "$registry/projects.json"
     Xvfb :99 -screen 0 1280x800x24 &
     display=$!
     export DISPLAY=:99
