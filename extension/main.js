@@ -376,7 +376,10 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
       await enterToolPage('browser');
       const canRestore = (await initialCommands).includes('tamlwit.workbench.revealEditor');
       const reused = canRestore && await run('tamlwit.workbench.revealEditor', 'browser');
-      if (!reused) await run(browserCommand, 'https://www.google.com/');
+      if (!reused) {
+        await run(browserCommand, project.urls[0] ?? 'https://www.google.com/');
+        await run('workbench.action.keepEditor');
+      }
       return;
     }
     if (await hasProjectStrip) {
@@ -458,7 +461,7 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     } else if (page === 'ai' || page === 'dock' || page === 'terminal') {
       await run('tamlwit.' + page);
     } else if (page === 'browser' && (await initialCommands).includes('tamlwit.workbench.revealEditor')) {
-      if (await run('tamlwit.workbench.revealEditor', 'browser') && toolPage === 'code') await enterToolPage('browser');
+      if (toolPage === 'code') await run('tamlwit.browser');
     }
   });
 }
