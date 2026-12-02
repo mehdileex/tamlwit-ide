@@ -52,6 +52,15 @@ exports.run = async () => {
     await run('tamlwit.browser');
     assert.equal(tabCount(), before, 'Browser reuses its existing tab');
     assert.equal((await run('tamlwit.workbench.projects')).page, 'browser');
+    const browserGroup = vscode.window.tabGroups.activeTabGroup;
+    stage = 'switch between the Agents and Browser tab strips';
+    await run('tamlwit.ai');
+    const agentsGroup = vscode.window.tabGroups.activeTabGroup;
+    assert.notEqual(agentsGroup.viewColumn, browserGroup.viewColumn);
+    assert.deepEqual(agentsGroup.tabs.map(tab => tab.label), ['Agents']);
+    await run('tamlwit.browser');
+    assert.equal(vscode.window.tabGroups.activeTabGroup.viewColumn, browserGroup.viewColumn);
+    assert.ok(vscode.window.tabGroups.activeTabGroup.tabs.every(tab => tab.label !== 'Agents'));
     stage = 'restore the sample editor from Browser';
     await run('tamlwit.code');
     const deadline = Date.now() + 5000;
@@ -59,7 +68,7 @@ exports.run = async () => {
       await new Promise(resolve => setTimeout(resolve, 40));
     }
     assert.equal(vscode.window.activeTextEditor?.document.uri.toString(), uri.toString());
-    await fs.writeFile(result, 'Chromium loaded localhost, reused its tab and returned to the code editor.\n');
+    await fs.writeFile(result, 'Chromium loaded localhost, kept separate tabs from Agents and returned to the code editor.\n');
   } catch (error) {
     await fs.writeFile(result + '.error', error.stack + '\n');
     throw error;
