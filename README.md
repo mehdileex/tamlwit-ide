@@ -30,7 +30,7 @@ Download **`tamlwit-native-macos-arm64.zip`** and its checksum from [GitHub Rele
 - The Dock lists the active project's saved workspace tasks and opens its integrated terminal. Picking a task runs it only in a trusted workspace. The Browser lists the active project's saved HTTP(S) URLs and opens project pages in the integrated Chromium browser.
 - The bundled navigation shortcuts include Find File, Find in Files, Find Usages and Rename. Add further bindings to the Tamlwit profile in **Preferences: Open Keyboard Shortcuts**.
 - Use distinct paths for separate Git checkouts and worktrees. A configuration copy has its own registry metadata and bookmarks and shares the native folder state of the underlying checkout.
-- VS Code handles editor, cursor, working tree, layout and terminal restoration. Reloading can reconnect or revive terminals depending on the host and shell. For projects that need to keep their processes live, `tamlwit.openInNewWindow` uses native windows at the cost of additional renderer and indexing work. On macOS you can also enable `window.nativeTabs` to use the native system tab strip. Warm-switch performance is still unverified.
+- Project switches reuse the current window and reload the workspace without launching a browser tab. VS Code restores editor and terminal state where supported; running processes are not guaranteed to stay live across workspace reloads.
 
 ## T3 Code and language tooling
 

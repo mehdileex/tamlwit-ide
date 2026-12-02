@@ -24,7 +24,6 @@ extension.contributes.configurationDefaults = {
   'workbench.colorTheme': 'Tamlwit Dark',
   'window.titleBarStyle': 'custom',
   'workbench.browser.dataStorage': 'workspace',
-  'tamlwit.openInNewWindow': true,
   'window.restoreWindows': 'one',
   'terminal.integrated.enablePersistentSessions': true
 };

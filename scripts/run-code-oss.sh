@@ -32,7 +32,6 @@ for file in settings.json keybindings.json; do
       node -e '
         const fs = require("node:fs");
         const settings = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-        settings["tamlwit.openInNewWindow"] = true;
         settings["workbench.colorTheme"] = "Tamlwit Dark";
         settings["workbench.browser.dataStorage"] = "workspace";
         settings["t3-vscode.ours.layout.openThreadsIn"] = "editor";

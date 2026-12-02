@@ -218,17 +218,6 @@
         }
       ]
     },
-    "configuration": {
-      "title": "Tamlwit IDE",
-      "properties": {
-        "tamlwit.openInNewWindow": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Focus an existing workspace window or open one on first visit. Open projects retain independent editor and terminal state and can keep language servers active."
-        }
-      }
-    },
     "themes": [
       {
         "label": "Tamlwit Dark",

@@ -16,7 +16,6 @@
   "extensions.autoUpdate": false,
   "update.mode": "none",
   "git.autofetch": false,
-  "tamlwit.openInNewWindow": false,
   "files.watcherExclude": {
     "**/node_modules/**": true,
     "**/vendor/**": true,

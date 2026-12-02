@@ -69,12 +69,9 @@ function activate(context) {
       });
     }
     if (project.root === await workspacePath()) return refresh();
-    const newWindow = vscode.workspace.getConfiguration('tamlwit').get('openInNewWindow');
-    const folder = vscode.Uri.file(project.root);
-    if (newWindow && (await initialCommands).includes('tamlwit.workbench.focusProject')
-        && await run('tamlwit.workbench.focusProject', folder)) return;
-    await run('vscode.openFolder', folder, {
-      forceNewWindow: newWindow, forceReuseWindow: !newWindow
+    // Project navigation is in-place, even for profiles that used warm windows.
+    await run('vscode.openFolder', vscode.Uri.file(project.root), {
+      forceNewWindow: false, forceReuseWindow: true
     });
   }
 
@@ -454,14 +451,12 @@ h1 { font-size: 1.5rem; } p { line-height: 1.55; }
     if (!await hasProjectStrip || toolPage !== 'code') return;
     const project = await activeProject(await store.read());
     if (!project || toolPage !== 'code') return;
-    // Restore existing content without starting a task or creating a browser tab.
+    // Do not launch browser or agent tabs while loading a switched workspace.
     const page = context.workspaceState.get(lastPageKey + ':' + project.id);
     if (page === 'git') {
       await run('tamlwit.git');
-    } else if (page === 'ai' || page === 'dock' || page === 'terminal') {
+    } else if (page === 'dock' || page === 'terminal') {
       await run('tamlwit.' + page);
-    } else if (page === 'browser' && (await initialCommands).includes('tamlwit.workbench.revealEditor')) {
-      if (toolPage === 'code') await run('tamlwit.browser');
     }
   });
 }
