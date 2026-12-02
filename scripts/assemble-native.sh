@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 target=${1:?Usage: assemble-native.sh TARGET BUILT_CODE_OSS_APP [OFFLINE_T3_ARCHIVE]}
-host=${2:?Supply the upstream packaged Tamlwit app}
+host=$(cd -- "${2:?Supply the upstream packaged Tamlwit app}" && pwd -P)
 case "$target" in
   macos-arm64) resources="$host/Contents/Resources" ;;
   linux-x86_64) resources="$host/resources" ;;
@@ -34,5 +34,7 @@ fs.writeFileSync(manifest, JSON.stringify(extension, null, 2) + '\n');
 NODE
 bash "$repo/scripts/fetch-t3.sh" "$target" "$resources/t3" "${@:3}"
 if [[ "$target" == macos-arm64 ]]; then
+  icon=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$host/Contents/Info.plist")
+  python3 "$repo/scripts/icon.py" "$resources/${icon%.icns}.icns"
   codesign --force --deep --sign - "$host"
 fi
